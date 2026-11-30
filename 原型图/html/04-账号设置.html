@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>P-06 账号设置 · 山河有声原型</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <main class="stage">
+    <section class="phone" aria-label="山河有声 账号设置页 手机原型">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="screen">
+        <header class="statusbar" aria-hidden="true">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1 .8a10 10 0 0 1 13 0"/><path d="M3.6 3.6a6.4 6.4 0 0 1 7.8 0"/><path d="M6.2 6.4a3 3 0 0 1 2.6 0"/><circle cx="7.5" cy="9.4" r=".9" fill="currentColor" stroke="none"/></svg>
+            <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="14.5" height="6.2" rx="1.6" fill="currentColor"/><path d="M22.4 3.6v3.8c1-.3 1.6-.9 1.6-1.9s-.6-1.6-1.6-1.9Z" fill="currentColor" fill-opacity=".5"/></svg>
+          </span>
+        </header>
+
+        <header class="page-head">
+          <a class="icon-btn" href="01-首页.html" aria-label="返回首页">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </a>
+          <div class="page-title"><strong>设置</strong><small>账号与偏好</small></div>
+          <span style="width:40px" aria-hidden="true"></span>
+        </header>
+
+        <div class="scroll" id="scroll">
+          <div class="page-body">
+            <section class="profile-card" id="profile-guest">
+              <span class="avatar" style="background:var(--ink-mute);">客</span>
+              <div>
+                <strong>游客</strong>
+                <p>本机数据可用；登录后可同步足迹文字与设置</p>
+              </div>
+              <a class="pill-btn is-login" href="01-登录注册.html" style="margin-left:auto;">登录</a>
+            </section>
+
+            <section class="profile-card" id="profile-user" hidden>
+              <span class="avatar">山</span>
+              <div>
+                <strong>山河客</strong>
+                <p>已登录 · 用户名 shanhe · 会话剩余 7 天</p>
+              </div>
+              <button class="pill-btn" type="button" id="logout" style="margin-left:auto;">退出</button>
+            </section>
+
+            <section class="settings-group" id="account-group" hidden>
+              <h2>账号与安全</h2>
+              <button class="settings-row" type="button" style="width:100%;border-left:0;border-right:0;background:none;text-align:left;" data-p1>
+                <span><span class="label">修改密码</span><span class="desc">修改后其他设备需要重新登录</span></span>
+                <span class="value">P1 →</span>
+              </button>
+              <button class="settings-row" type="button" style="width:100%;border-left:0;border-right:0;background:none;text-align:left;" data-p1>
+                <span><span class="label">忘记密码 / 恢复码</span><span class="desc">用注册时保存的一次性恢复码重置</span></span>
+                <span class="value">P1 →</span>
+              </button>
+              <button class="settings-row danger" type="button" style="width:100%;border-left:0;border-right:0;background:none;text-align:left;" data-p1>
+                <span><span class="label">注销账号</span><span class="desc">删除账号与云端文字，不可恢复</span></span>
+                <span class="value">P1 →</span>
+              </button>
+            </section>
+
+            <section class="settings-group">
+              <h2>同步</h2>
+              <div class="settings-row">
+                <span><span class="label">足迹文字同步</span><span class="desc">只同步地点、文字与参数，不含照片</span></span>
+                <label class="switch"><input type="checkbox" id="sync-memory" checked /><span></span></label>
+              </div>
+              <div class="settings-row">
+                <span><span class="label">设置同步</span><span class="desc">方言、语速、自动定位</span></span>
+                <label class="switch"><input type="checkbox" id="sync-settings" checked /><span></span></label>
+              </div>
+              <div class="settings-row" id="sync-hint">
+                <span class="desc" style="max-width:260px;">同步属于 P1：当前原型展示开关，真实接口在下一阶段设计。</span>
+              </div>
+            </section>
+
+            <section class="settings-group">
+              <h2>偏好</h2>
+              <div class="settings-row">
+                <span><span class="label">默认方言</span><span class="desc">解说优先使用的声腔</span></span>
+                <select class="select" id="dialect" aria-label="默认方言">
+                  <option>吴语</option>
+                  <option>四川话</option>
+                  <option>粤语</option>
+                  <option>东北话</option>
+                  <option>陕西话</option>
+                </select>
+              </div>
+              <div class="settings-row">
+                <span><span class="label">朗读语速</span><span class="desc">影响浏览器语音合成</span></span>
+                <select class="select" id="rate" aria-label="朗读语速">
+                  <option>0.9x</option>
+                  <option selected>1.0x</option>
+                  <option>1.1x</option>
+                </select>
+              </div>
+              <div class="settings-row">
+                <span><span class="label">自动定位</span><span class="desc">打开结果页时询问一次定位</span></span>
+                <label class="switch"><input type="checkbox" checked /><span></span></label>
+              </div>
+              <div class="settings-row">
+                <span><span class="label">减少动画</span><span class="desc">适合晕动敏感或低性能设备</span></span>
+                <label class="switch"><input type="checkbox" /><span></span></label>
+              </div>
+            </section>
+
+            <section class="settings-group">
+              <h2>数据与隐私</h2>
+              <a class="settings-row" href="05-隐私说明.html" style="text-decoration:none;">
+                <span><span class="label">隐私说明</span><span class="desc">哪些在本机、哪些会发送</span></span>
+                <span class="value">→</span>
+              </a>
+              <button class="settings-row danger" type="button" id="clear-data" style="width:100%;border-left:0;border-right:0;background:none;text-align:left;">
+                <span><span class="label">清除本机数据</span><span class="desc">删除足迹、设置与 AI 缓存，不影响云端文字</span></span>
+                <span class="value">→</span>
+              </button>
+            </section>
+
+            <p class="settings-footer">山河有声 v2.0.0 · 原型<br />照片不保存；AI 解说时图片会转发给 DeepSeek。</p>
+          </div>
+        </div>
+
+        <div class="modal" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+          <div class="modal-card">
+            <h2 id="confirm-title">确认操作</h2>
+            <p id="confirm-text"></p>
+            <div class="modal-actions">
+              <button class="btn btn-primary btn-sm" type="button" id="confirm-ok">确认</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-close>取消</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <aside class="notes" aria-label="原型说明与演示控制">
+      <p class="eyebrow">Prototype · P-06</p>
+      <h1>账号设置</h1>
+      <p>移动端 390×844，对应 FR-04、FR-05、FR-07、FR-21、FR-22。登录与游客两种状态都要成立。</p>
+
+      <h2>演示控制</h2>
+      <div class="demo-group">
+        <button class="demo-btn" type="button" data-auth="guest"><span>游客态</span><span>未登录</span></button>
+        <button class="demo-btn" type="button" data-auth="user"><span>登录态</span><span>默认</span></button>
+        <button class="demo-btn" type="button" data-demo="logout"><span>退出确认框</span><span>撤销会话</span></button>
+        <button class="demo-btn" type="button" data-demo="clear"><span>清除本机确认框</span><span>二次确认</span></button>
+      </div>
+
+      <h2>评审重点</h2>
+      <ul>
+        <li>游客态隐藏账号组，保留偏好与“清除本机数据”；</li>
+        <li>同步开关明确写“不含照片”，避免误解；</li>
+        <li>修改密码 / 注销账号标为 P1，不在 MVP 里假装可用；</li>
+        <li>危险操作都二次确认，且说明只影响本机还是云端。</li>
+      </ul>
+
+      <h2>关联页面</h2>
+      <ul>
+        <li><a href="05-隐私说明.html" style="color:#d9c79a;">P-07 隐私说明</a></li>
+        <li><a href="03-足迹.html" style="color:#d9c79a;">P-05 足迹</a></li>
+      </ul>
+
+      <div class="legend"><span>US-21–23</span><span>P0 / P1</span><span>危险操作</span></div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const modal = document.getElementById('confirm-modal');
+      const confirmTitle = document.getElementById('confirm-title');
+      const confirmText = document.getElementById('confirm-text');
+      const confirmOk = document.getElementById('confirm-ok');
+      const toast = document.getElementById('toast');
+      let pendingAction = null;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+      }
+
+      function setAuth(mode, silent = false) {
+        const signedIn = mode === 'user';
+        document.getElementById('profile-guest').hidden = signedIn;
+        document.getElementById('profile-user').hidden = !signedIn;
+        document.getElementById('account-group').hidden = !signedIn;
+        if (!silent) showToast(signedIn ? '已切换为登录态预览。' : '已切换为游客态预览。');
+      }
+
+      function openConfirm(kind) {
+        if (kind === 'logout') {
+          confirmTitle.textContent = '退出登录？';
+          confirmText.textContent = '会撤销当前设备的会话。本机照片与足迹不受影响；下次打开仍需登录才能同步。';
+          pendingAction = 'logout';
+        } else {
+          confirmTitle.textContent = '清除本机数据？';
+          confirmText.textContent = '将删除这台设备上的足迹、偏好设置与 AI 缓存，不影响服务器上的文字记录。删除后无法恢复。';
+          pendingAction = 'clear';
+        }
+        modal.classList.add('is-open');
+      }
+
+      document.getElementById('logout').addEventListener('click', () => openConfirm('logout'));
+      document.getElementById('clear-data').addEventListener('click', () => openConfirm('clear'));
+      modal.querySelector('[data-close]').addEventListener('click', () => modal.classList.remove('is-open'));
+
+      confirmOk.addEventListener('click', () => {
+        modal.classList.remove('is-open');
+        if (pendingAction === 'logout') {
+          setAuth('guest', true);
+          showToast('已退出登录（原型演示）。');
+        } else {
+          showToast('本机数据已清除（原型演示）。');
+        }
+        pendingAction = null;
+      });
+
+      document.querySelectorAll('[data-auth]').forEach((button) => {
+        button.addEventListener('click', () => setAuth(button.dataset.auth));
+      });
+
+      document.querySelectorAll('[data-demo]').forEach((button) => {
+        button.addEventListener('click', () => openConfirm(button.dataset.demo));
+      });
+
+      document.querySelectorAll('[data-p1]').forEach((row) => {
+        row.addEventListener('click', () => showToast('这个功能属于 P1，MVP 暂不开放。'));
+      });
+
+      document.querySelectorAll('.switch input').forEach((input) => {
+        input.addEventListener('change', () => showToast(input.checked ? '已开启（原型演示）。' : '已关闭（原型演示）。'));
+      });
+
+      setAuth('user', true);
+    })();
+  </script>
+</body>
+</html>

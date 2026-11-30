@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f2ecdd" />
+  <title>注册 · 山河有声</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+  <link rel="stylesheet" href="/src/auth/auth.css" />
+</head>
+<body class="auth-body" data-auth-mode="register">
+  <main class="auth-page">
+    <div class="auth-wrap">
+      <a class="auth-brand" href="/" aria-label="返回山河有声首页">
+        <span class="auth-seal">山河</span>
+        <span>
+          <strong>山河有声</strong>
+          <small>SHANHE YOUSHENG</small>
+        </span>
+      </a>
+
+      <section class="auth-card" aria-labelledby="auth-title">
+        <p class="auth-eyebrow">第一次来</p>
+        <h1 id="auth-title">留个名字</h1>
+        <p class="auth-lede">不需要邮箱和手机号。注册后会自动登录，照片仍然不保存；只有调用 AI 解说时才会临时转发。</p>
+
+        <form class="auth-form" id="register-form" novalidate>
+          <div class="auth-field">
+            <label for="username">用户名</label>
+            <div class="auth-input-wrap">
+              <input id="username" name="username" type="text" autocomplete="username" maxlength="20" placeholder="3–20 位，不能是纯数字" required />
+            </div>
+            <p class="auth-hint">支持中文、字母、数字、下划线；注册后不可修改。</p>
+          </div>
+
+          <div class="auth-field">
+            <label for="password">密码</label>
+            <div class="auth-input-wrap">
+              <input id="password" name="password" type="password" autocomplete="new-password" maxlength="64" placeholder="8–64 位，至少含字母和数字" required />
+              <button class="auth-toggle" type="button" data-toggle-password="password" aria-label="显示密码">显示</button>
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="password-confirm">确认密码</label>
+            <div class="auth-input-wrap">
+              <input id="password-confirm" name="password-confirm" type="password" autocomplete="new-password" maxlength="64" placeholder="再输入一次" required />
+            </div>
+          </div>
+
+          <div class="auth-alert" id="auth-alert" role="alert" hidden>
+            <span class="auth-alert-mark" aria-hidden="true">!</span>
+            <span id="auth-alert-text"></span>
+          </div>
+
+          <button class="auth-submit" id="auth-submit" type="submit">注册并登录</button>
+          <a class="auth-ghost" id="guest-link" href="/">先以游客身份看看</a>
+
+          <p class="auth-foot">已有账号？<a class="auth-link" id="to-login" href="/login.html">直接登录</a></p>
+        </form>
+      </section>
+
+      <p class="auth-note">注册即表示你了解：照片不保存；调用 AI 解说时，压缩图会转发给 DeepSeek 生成内容。</p>
+    </div>
+  </main>
+
+  <svg class="auth-art" viewBox="0 0 240 160" fill="none" aria-hidden="true">
+    <path d="M0 136c28-4 42-32 70-40 24-7 38 8 60 2 26-7 36-34 64-28 20 4 30 24 46 30v60H0v-24Z" fill="#2f5c49" fill-opacity=".12"/>
+    <path d="M0 150c38-8 64-24 96-22 28 2 44 14 68 10 26-4 44-14 76-8v30H0v-10Z" fill="#2f5c49" fill-opacity=".18"/>
+  </svg>
+
+  <script type="module" src="/src/auth/page.js"></script>
+</body>
+</html>

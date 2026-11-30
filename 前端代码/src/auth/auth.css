@@ -1,0 +1,273 @@
+/* 登录 / 注册页：沿用主应用的纸张、墨绿、朱砂变量 */
+body.auth-body {
+  background:
+    radial-gradient(900px 600px at 12% -10%, rgba(251, 248, 240, 0.92), transparent 60%),
+    radial-gradient(760px 520px at 100% 110%, rgba(223, 232, 220, 0.6), transparent 62%),
+    var(--paper);
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 34px 18px;
+}
+
+.auth-wrap {
+  width: min(430px, 100%);
+  position: relative;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  text-decoration: none;
+}
+
+.auth-seal {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--clay);
+  color: #fff9ec;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  box-shadow: 0 8px 20px rgba(157, 79, 51, 0.25);
+}
+
+.auth-brand strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+}
+.auth-brand small {
+  display: block;
+  color: var(--ink-mute);
+  font-size: 9px;
+  letter-spacing: 0.24em;
+}
+
+.auth-card {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 28px 26px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--paper-light);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-eyebrow {
+  margin: 0 0 8px;
+  color: var(--clay-deep);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 31px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.auth-lede {
+  margin: 9px 0 0;
+  color: var(--ink-mute);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+
+.auth-form { margin-top: 22px; }
+
+.auth-field { display: grid; gap: 7px; margin-top: 15px; }
+.auth-field:first-child { margin-top: 0; }
+.auth-field label {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.auth-field .auth-hint {
+  margin: 0;
+  color: var(--ink-mute);
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.auth-input-wrap { position: relative; }
+.auth-field input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: rgba(247, 240, 225, 0.55);
+  font-size: 15px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.auth-field input::placeholder { color: var(--ink-faint); }
+.auth-field input:focus {
+  outline: none;
+  border-color: var(--jade);
+  background: var(--paper-light);
+  box-shadow: 0 0 0 4px rgba(47, 92, 73, 0.1);
+}
+.auth-input-wrap:has(.auth-toggle) input { padding-right: 62px; }
+
+.auth-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  height: 36px;
+  padding: 0 10px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-mute);
+  font-size: 11px;
+}
+.auth-toggle:hover { background: rgba(36, 50, 42, 0.05); }
+
+.auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  color: var(--ink-mute);
+  font-size: 12px;
+}
+.auth-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.auth-check input { width: 17px; height: 17px; margin: 0; accent-color: var(--jade); }
+
+.auth-alert {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 15px;
+  padding: 10px 12px;
+  border: 1px solid rgba(189, 103, 70, 0.32);
+  border-radius: 12px;
+  background: rgba(239, 211, 194, 0.42);
+  color: #7f3a25;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.auth-alert[hidden] { display: none; }
+.auth-alert .auth-alert-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--clay);
+  color: #fff9ec;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.auth-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--jade-deep);
+  color: var(--paper-light);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  box-shadow: 0 12px 24px rgba(24, 53, 42, 0.2);
+  transition: background 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
+}
+.auth-submit:hover:not([disabled]) { background: var(--jade); }
+.auth-submit:active { transform: scale(0.99); }
+.auth-submit[disabled] { cursor: wait; opacity: 0.72; }
+
+.auth-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(251, 248, 240, 0.35);
+  border-top-color: #fbf8f0;
+  border-radius: 50%;
+  animation: auth-spin 0.75s linear infinite;
+}
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+
+.auth-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-decoration: none;
+}
+.auth-ghost:hover { background: rgba(36, 50, 42, 0.04); }
+
+.auth-foot {
+  margin: 20px 0 0;
+  text-align: center;
+  color: var(--ink-mute);
+  font-size: 12.5px;
+}
+
+.auth-link {
+  color: var(--clay-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.auth-note {
+  margin: 16px 4px 0;
+  text-align: center;
+  color: var(--ink-mute);
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+.auth-art {
+  position: absolute;
+  right: -40px;
+  bottom: -30px;
+  width: 240px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.auth-card :focus-visible,
+.auth-ghost:focus-visible,
+.auth-brand:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .auth-page { padding: 20px 14px 28px; align-items: flex-start; }
+  .auth-card { padding: 24px 20px 22px; border-radius: 22px; }
+  .auth-card h1 { font-size: 28px; }
+}

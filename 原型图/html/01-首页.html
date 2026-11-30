@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>P-01 首页 · 山河有声原型</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <main class="stage">
+    <section class="phone" aria-label="山河有声 首页 手机原型">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="screen">
+        <header class="statusbar" aria-hidden="true">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1 .8a10 10 0 0 1 13 0"/><path d="M3.6 3.6a6.4 6.4 0 0 1 7.8 0"/><path d="M6.2 6.4a3 3 0 0 1 2.6 0"/><circle cx="7.5" cy="9.4" r=".9" fill="currentColor" stroke="none"/></svg>
+            <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="14.5" height="6.2" rx="1.6" fill="currentColor"/><path d="M22.4 3.6v3.8c1-.3 1.6-.9 1.6-1.9s-.6-1.6-1.6-1.9Z" fill="currentColor" fill-opacity=".5"/></svg>
+          </span>
+        </header>
+
+        <header class="app-header">
+          <div class="app-brand">
+            <span class="brand-seal">山河</span>
+            <span>
+              <strong>山河有声</strong>
+              <small>SHANHE YOUSHENG</small>
+            </span>
+          </div>
+          <div class="header-actions" id="header-actions">
+            <a class="pill-btn" href="01-登录注册.html" id="guest-login">登录</a>
+            <a class="pill-btn" href="04-账号设置.html" id="user-chip" hidden><span class="dot" style="width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--jade-light);color:var(--jade);font-size:9px;">山</span>山河客</a>
+          </div>
+        </header>
+
+        <div class="scroll" id="scroll">
+          <div class="home-body">
+            <section class="hero">
+              <p class="eyebrow">一张照片 · 一段山河</p>
+              <h1 id="home-title">把风景，<br />读成你的故事。</h1>
+              <p id="home-sub">上传一张旅行照片，听见此地的山河、旧事与诗。照片只留在你的设备里。</p>
+            </section>
+
+            <section class="dropzone" aria-label="上传照片">
+              <span class="dz-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+              </span>
+              <h2>拖入，或选择一张风景照</h2>
+              <p>JPG / PNG / WebP · 单张不超过 24MB · 自动压缩，不上传保存</p>
+              <a class="btn btn-primary" href="02-结果页.html">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m5 17 4.5-4.5L13 16l2.5-2.5L20 18"/></svg>
+                选择照片
+              </a>
+              <div class="example-row" aria-label="示例风景">
+                <a class="chip" href="02-结果页.html">黄山云海</a>
+                <a class="chip" href="02-结果页.html">西湖烟水</a>
+                <a class="chip" href="02-结果页.html">海风落日</a>
+                <a class="chip" href="02-结果页.html">古镇雨巷</a>
+                <a class="chip" href="02-结果页.html">大漠孤烟</a>
+              </div>
+            </section>
+
+            <section class="home-section" aria-labelledby="recent-title">
+              <div class="section-head">
+                <h2 id="recent-title">上次的足迹</h2>
+                <a class="link" href="03-足迹.html">全部足迹</a>
+              </div>
+              <a class="recent-card" href="02-结果页.html">
+                <img src="../../前端代码/assets/demo-westlake.svg" alt="西湖示例风景" />
+                <span class="info">
+                  <strong>西湖：一湖烟水半城诗</strong>
+                  <p>浙江 · 杭州 · 湖光山色 · 11 月 28 日</p>
+                  <p style="color:var(--clay-deep);">只在本机 · 未同步</p>
+                </span>
+                <span class="go" aria-hidden="true">›</span>
+              </a>
+            </section>
+
+            <section class="home-section" aria-labelledby="quick-title">
+              <div class="section-head">
+                <h2 id="quick-title">也可以</h2>
+              </div>
+              <div class="quick-links">
+                <a class="quick-link" href="03-足迹.html">
+                  <span class="q-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v14H4z"/><path d="M4 15l5-5 4 4 3-3 4 4"/></svg></span>
+                  翻看足迹
+                </a>
+                <a class="quick-link" href="04-账号设置.html">
+                  <span class="q-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c.7-3.3 3.3-5 7-5s6.3 1.7 7 5"/></svg></span>
+                  账号与设置
+                </a>
+                <a class="quick-link" href="05-隐私说明.html">
+                  <span class="q-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.8 7.8-7 10-4.2-2.2-7-5.6-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                  隐私说明
+                </a>
+                <a class="quick-link" href="01-登录注册.html">
+                  <span class="q-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 4h5v16h-5"/><path d="M10 8l4 4-4 4"/><path d="M4 12h10"/></svg></span>
+                  登录同步
+                </a>
+              </div>
+            </section>
+
+            <p class="mini-note" style="justify-content:center;margin-top:22px;text-align:center;">
+              游客也能用全部功能；登录后足迹文字与设置可跨设备同步。
+            </p>
+          </div>
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <aside class="notes" aria-label="原型说明与演示控制">
+      <p class="eyebrow">Prototype · P-01</p>
+      <h1>首页</h1>
+      <p>移动端 390×844，对应 FR-08 与 US-08。保留上传、示例、足迹入口；登录是增强项，不是门槛。</p>
+
+      <h2>演示控制</h2>
+      <div class="demo-group">
+        <button class="demo-btn" type="button" data-auth="guest"><span>游客态</span><span>默认</span></button>
+        <button class="demo-btn" type="button" data-auth="user"><span>登录态</span><span>山河客</span></button>
+      </div>
+
+      <h2>评审重点</h2>
+      <ul>
+        <li>没有强制登录墙，游客入口始终可见；</li>
+        <li>登录后只把右上角换成用户入口，不打断当前照片；</li>
+        <li>上传区同时给“选择照片”和 5 个示例；</li>
+        <li>“上次的足迹”明确标注“只在本机”，不误导为云端。</li>
+      </ul>
+
+      <h2>关联页面</h2>
+      <ul>
+        <li><a href="02-结果页.html" style="color:#d9c79a;">P-04 识别结果页</a></li>
+        <li><a href="03-足迹.html" style="color:#d9c79a;">P-05 足迹</a></li>
+        <li><a href="04-账号设置.html" style="color:#d9c79a;">P-06 账号设置</a></li>
+      </ul>
+
+      <div class="legend"><span>FR-08</span><span>US-08</span><span>P0</span><span>游客优先</span></div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const guest = document.getElementById('guest-login');
+      const user = document.getElementById('user-chip');
+      const toast = document.getElementById('toast');
+      const subtitle = document.getElementById('home-sub');
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
+      }
+
+      function setAuth(mode) {
+        const signedIn = mode === 'user';
+        guest.hidden = signedIn;
+        user.hidden = !signedIn;
+        subtitle.textContent = signedIn
+          ? '欢迎回来。新照片仍在你的设备里处理；足迹文字可以选择同步。'
+          : '上传一张旅行照片，听见此地的山河、旧事与诗。照片只留在你的设备里。';
+        showToast(signedIn ? '已切换为登录态预览。' : '已切换为游客态预览。');
+      }
+
+      document.querySelectorAll('[data-auth]').forEach((button) => {
+        button.addEventListener('click', () => setAuth(button.dataset.auth));
+      });
+    })();
+  </script>
+</body>
+</html>

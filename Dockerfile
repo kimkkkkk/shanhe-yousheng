@@ -1,18 +1,14 @@
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 
 WORKDIR /app
 COPY package.json ./
-COPY index.html manifest.webmanifest sw.js ./
-COPY src ./src
-COPY assets ./assets
-COPY icons ./icons
 COPY config ./config
-COPY scripts ./scripts
-RUN node scripts/build.mjs
+COPY 前端代码 ./前端代码
+RUN node 前端代码/scripts/build.mjs
 
 FROM caddy:2.8-alpine
 
-COPY --from=build /app/dist /srv/
+COPY --from=build /app/前端代码/dist /srv/
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
 
 EXPOSE 80 443

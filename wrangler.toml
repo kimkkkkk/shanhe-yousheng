@@ -1,8 +1,8 @@
 name = "shanhe-yousheng"
-pages_build_output_dir = "dist"
+pages_build_output_dir = "前端代码/dist"
 compatibility_date = "2026-01-01"
 
 # Cloudflare Pages:
-#   Build command:  node scripts/build.mjs
-#   Output dir:     dist
-#   dist/_headers  会由 Pages 自动应用安全头与缓存策略。
+#   Build command:  node 前端代码/scripts/build.mjs
+#   Output dir:     前端代码/dist
+#   前端代码/dist/_headers 会由 Pages 自动应用安全头与缓存策略。

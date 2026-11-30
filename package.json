@@ -1,17 +1,27 @@
 {
   "name": "shanhe-yousheng",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
-  "description": "山河有声 — 用一张风景照，听见此地的山河故事",
+  "description": "山河有声 — 用一张风景照，听见此地的山河故事（前端 v1.1 + Express/SQLite 后端）",
   "scripts": {
-    "start": "node server.mjs",
-    "build": "node scripts/build.mjs",
-    "preview": "node server.mjs --root dist --port 4174",
-    "check:dist": "node scripts/check-dist.mjs",
-    "test": "node --test --test-isolation=none \"tests/*.test.js\""
+    "start": "node 后端代码/server.mjs",
+    "build": "node 前端代码/scripts/build.mjs",
+    "preview": "node 后端代码/server.mjs --root 前端代码/dist --port 4174",
+    "check:dist": "node 前端代码/scripts/check-dist.mjs",
+    "test": "node --test --test-isolation=none \"测试代码/unit/*.test.js\"",
+    "test:api": "node --test --test-isolation=none \"测试代码/api/*.test.js\"",
+    "test:e2e": "node 测试代码/e2e/browser-check.mjs",
+    "test:e2e:auth": "node 测试代码/e2e/auth-flow.mjs",
+    "test:e2e:ai": "node 测试代码/e2e/ai-flow.mjs",
+    "ai:smoke": "node 后端代码/scripts/smoke-deepseek.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
   }
 }

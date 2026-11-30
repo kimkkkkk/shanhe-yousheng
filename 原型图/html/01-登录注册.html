@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>P-02 / P-03 登录与注册 · 山河有声原型</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <main class="stage">
+    <section class="phone" aria-label="山河有声 登录与注册 手机原型">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="screen">
+        <header class="statusbar" aria-hidden="true">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1 .8a10 10 0 0 1 13 0"/><path d="M3.6 3.6a6.4 6.4 0 0 1 7.8 0"/><path d="M6.2 6.4a3 3 0 0 1 2.6 0"/><circle cx="7.5" cy="9.4" r=".9" fill="currentColor" stroke="none"/></svg>
+            <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="14.5" height="6.2" rx="1.6" fill="currentColor"/><path d="M22.4 3.6v3.8c1-.3 1.6-.9 1.6-1.9s-.6-1.6-1.6-1.9Z" fill="currentColor" fill-opacity=".5"/></svg>
+          </span>
+        </header>
+
+        <div class="scroll" id="scroll">
+          <!-- 登录 -->
+          <section class="auth-view" id="view-login" aria-labelledby="login-title">
+            <div class="brand">
+              <span class="brand-seal">山河</span>
+              <span>
+                <span class="brand-name">山河有声</span>
+                <span class="brand-sub">SHANHE&nbsp;YOUSHENG</span>
+              </span>
+            </div>
+
+            <div class="auth-head">
+              <p class="eyebrow">欢迎回来</p>
+              <h1 id="login-title">回来看山河，<br />也看看你的足迹。</h1>
+              <p>登录后，足迹里的文字与设置可以跟着账号走。照片始终只留在你的设备里。</p>
+            </div>
+
+            <form class="auth-form" id="login-form" novalidate>
+              <div class="field">
+                <label for="login-user">用户名</label>
+                <div class="input-wrap">
+                  <input id="login-user" name="username" type="text" autocomplete="username" placeholder="3–20 位中文、字母、数字或下划线" value="" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="login-pass">密码</label>
+                <div class="input-wrap">
+                  <input id="login-pass" name="password" type="password" autocomplete="current-password" placeholder="8–64 位，至少含字母和数字" value="" />
+                  <button class="input-action" type="button" id="toggle-pass" aria-label="显示密码" aria-pressed="false">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="check"><input type="checkbox" id="remember" /> 记住我 30 天</label>
+                <button type="button" class="link" id="forgot">忘记密码？</button>
+              </div>
+
+              <div class="alert" id="login-alert" role="alert" hidden>
+                <span class="alert-icon" aria-hidden="true">!</span>
+                <span id="login-alert-text"></span>
+              </div>
+
+              <div class="auth-actions">
+                <button class="btn btn-primary" type="submit" id="login-submit">进入山河</button>
+                <button class="btn btn-ghost" type="button" id="guest-btn">以游客身份继续</button>
+              </div>
+
+              <p class="mini-note">
+                <span aria-hidden="true">↳</span>
+                游客也能使用全部功能；AI 解说每台设备每天有免费次数。
+              </p>
+            </form>
+
+            <div class="auth-foot">
+              还没有账号？<button type="button" class="link" id="to-register">注册一个</button>
+            </div>
+
+            <svg class="mountain-art" viewBox="0 0 390 210" fill="none" aria-hidden="true">
+              <path d="M0 178c46-8 67-44 104-56 30-10 46 12 78 4 32-9 42-47 78-40 30 6 44 42 76 46 20 3 38-2 54-9v87H0v-32Z" fill="#2f5c49" fill-opacity=".10"/>
+              <path d="M0 196c52-6 84-36 126-36 36 0 54 22 92 18 34-4 52-30 88-25 34 5 50 26 84 27v30H0v-14Z" fill="#2f5c49" fill-opacity=".16"/>
+              <path d="M0 205c62-3 102-20 152-18 40 2 66 16 108 12 42-4 74-14 130-10v21H0v-5Z" fill="#bd6746" fill-opacity=".09"/>
+            </svg>
+          </section>
+
+          <!-- 注册 -->
+          <section class="auth-view" id="view-register" hidden aria-labelledby="register-title">
+            <div class="brand">
+              <span class="brand-seal">山河</span>
+              <span>
+                <span class="brand-name">山河有声</span>
+                <span class="brand-sub">CREATE&nbsp;ACCOUNT</span>
+              </span>
+            </div>
+
+            <div class="auth-head">
+              <p class="eyebrow">第一次来</p>
+              <h1 id="register-title">留个名字，<br />把山河收进足迹。</h1>
+              <p>不需要邮箱和手机号。注册后会自动登录，照片仍然只在本机处理。</p>
+            </div>
+
+            <form class="auth-form" id="register-form" novalidate>
+              <div class="field">
+                <label for="reg-user">用户名</label>
+                <div class="input-wrap">
+                  <input id="reg-user" name="username" type="text" autocomplete="username" placeholder="3–20 位，不能是纯数字" />
+                </div>
+                <p class="hint" id="reg-user-hint">支持中文、字母、数字、下划线；注册后不可修改。</p>
+              </div>
+
+              <div class="field">
+                <label for="reg-pass">密码</label>
+                <div class="input-wrap">
+                  <input id="reg-pass" name="password" type="password" autocomplete="new-password" placeholder="8–64 位，至少含字母和数字" />
+                </div>
+                <p class="hint" id="reg-pass-hint">建议使用一句话加数字，好记又不容易被猜中。</p>
+              </div>
+
+              <div class="field">
+                <label for="reg-pass2">确认密码</label>
+                <div class="input-wrap">
+                  <input id="reg-pass2" name="password2" type="password" autocomplete="new-password" placeholder="再输入一次密码" />
+                </div>
+              </div>
+
+              <div class="alert" id="reg-alert" role="alert" hidden>
+                <span class="alert-icon" aria-hidden="true">!</span>
+                <span id="reg-alert-text"></span>
+              </div>
+
+              <div class="auth-actions">
+                <button class="btn btn-primary" type="submit" id="reg-submit">注册并登录</button>
+              </div>
+
+              <p class="mini-note">
+                <span aria-hidden="true">↳</span>
+                注册即表示你了解：照片不保存，AI 解说时图片会转发给 DeepSeek 生成内容。
+              </p>
+            </form>
+
+            <div class="auth-foot">
+              已有账号？<button type="button" class="link" id="to-login-2">直接登录</button>
+            </div>
+
+            <svg class="mountain-art" viewBox="0 0 390 210" fill="none" aria-hidden="true">
+              <path d="M0 176c40-4 62-40 102-52 34-10 52 14 86 6 36-9 48-46 84-38 32 7 46 40 76 44 16 2 30 0 42-4v78H0v-34Z" fill="#2f5c49" fill-opacity=".10"/>
+              <path d="M0 198c54-8 88-30 130-30 38 0 56 18 94 14 38-4 58-28 92-22 30 5 48 22 74 24v26H0v-12Z" fill="#2f5c49" fill-opacity=".15"/>
+            </svg>
+          </section>
+
+          <!-- 成功 -->
+          <section class="auth-success" id="view-success" hidden aria-live="polite">
+            <span class="success-mark" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg>
+            </span>
+            <h2 id="success-title">登录成功</h2>
+            <p id="success-text">欢迎回来，<b id="success-user">shanhe</b>。足迹与设置已准备好。</p>
+            <div class="auth-actions">
+              <a class="btn btn-primary" href="02-结果页.html">去看一张照片的解说</a>
+              <button class="btn btn-ghost" type="button" id="success-back">返回登录</button>
+            </div>
+            <p class="mini-note" style="justify-content:center;margin-top:22px;">原型演示：真实页面会回到你之前所在的页面。</p>
+          </section>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <aside class="notes" aria-label="原型说明与演示控制">
+      <p class="eyebrow">Prototype · P-02 / P-03</p>
+      <h1>登录与注册</h1>
+      <p>移动端 390×844，对应需求 FR-01、FR-02、FR-03、FR-04 与用户故事 US-01–US-04。</p>
+
+      <h2>演示控制</h2>
+      <div class="demo-group">
+        <button class="demo-btn" type="button" data-demo="login-ok"><span>登录成功</span><span>自动填充</span></button>
+        <button class="demo-btn" type="button" data-demo="login-bad"><span>账号或密码错误</span><span>401</span></button>
+        <button class="demo-btn" type="button" data-demo="login-limit"><span>连续失败触发限流</span><span>429</span></button>
+        <button class="demo-btn" type="button" data-demo="register-dup"><span>注册：用户名已存在</span><span>409</span></button>
+        <button class="demo-btn" type="button" data-demo="register-weak"><span>注册：弱密码</span><span>400</span></button>
+        <button class="demo-btn" type="button" data-demo="register-ok"><span>注册成功</span><span>自动登录</span></button>
+      </div>
+
+      <h2>评审重点</h2>
+      <ul>
+        <li>游客入口始终可见，没有强制登录墙；</li>
+        <li>错误提示不暴露“账号是否存在”；</li>
+        <li>登录中按钮禁用，防重复提交；</li>
+        <li>密码框可显示/隐藏，输入有 label；</li>
+        <li>注册校验与 <code>AC-US01-x</code> 对齐。</li>
+      </ul>
+
+      <h2>真实接口（规划）</h2>
+      <ul>
+        <li><code>POST /api/auth/login</code></li>
+        <li><code>POST /api/auth/register</code></li>
+        <li><code>GET /api/auth/me</code></li>
+        <li><code>POST /api/auth/logout</code></li>
+      </ul>
+
+      <div class="legend">
+        <span>P0</span><span>移动优先</span><span>CSP 同源</span><span>HttpOnly Cookie</span>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const views = {
+        login: document.getElementById('view-login'),
+        register: document.getElementById('view-register'),
+        success: document.getElementById('view-success')
+      };
+      const loginAlert = document.getElementById('login-alert');
+      const loginAlertText = document.getElementById('login-alert-text');
+      const regAlert = document.getElementById('reg-alert');
+      const regAlertText = document.getElementById('reg-alert-text');
+      const toast = document.getElementById('toast');
+      let busy = false;
+      let override = '';
+
+      function show(name) {
+        Object.entries(views).forEach(([key, el]) => { el.hidden = key !== name; });
+        document.getElementById('scroll').scrollTop = 0;
+        loginAlert.hidden = true;
+        regAlert.hidden = true;
+        location.hash = name === 'login' ? 'login' : name;
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+      }
+
+      function setAlert(el, textEl, message) {
+        textEl.textContent = message;
+        el.hidden = false;
+      }
+
+      function setBusy(button, loading, label) {
+        if (loading) {
+          button.dataset.label = button.innerHTML;
+          button.disabled = true;
+          button.setAttribute('aria-busy', 'true');
+          button.innerHTML = '<span class="spinner" aria-hidden="true"></span>' + label;
+        } else {
+          button.disabled = false;
+          button.removeAttribute('aria-busy');
+          if (button.dataset.label) button.innerHTML = button.dataset.label;
+        }
+      }
+
+      const usernameOk = (v) => /^[A-Za-z0-9_\u4e00-\u9fa5]{3,20}$/.test(v) && !/^\d+$/.test(v);
+      const passwordOk = (v) => /^(?=.*[A-Za-z])(?=.*\d).{8,64}$/.test(v);
+
+      document.getElementById('to-register').addEventListener('click', () => show('register'));
+      document.getElementById('to-login-2').addEventListener('click', () => show('login'));
+      document.getElementById('success-back').addEventListener('click', () => show('login'));
+      document.getElementById('guest-btn').addEventListener('click', () => {
+        location.href = '02-结果页.html';
+      });
+      document.getElementById('forgot').addEventListener('click', () => {
+        showToast('找回密码属于 P1：用注册时的一次性恢复码重置，MVP 暂未开放。');
+      });
+
+      document.getElementById('toggle-pass').addEventListener('click', (event) => {
+        const input = document.getElementById('login-pass');
+        const button = event.currentTarget;
+        const showPass = input.type === 'password';
+        input.type = showPass ? 'text' : 'password';
+        button.setAttribute('aria-label', showPass ? '隐藏密码' : '显示密码');
+        button.setAttribute('aria-pressed', String(showPass));
+      });
+
+      document.getElementById('login-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (busy) return;
+        const user = document.getElementById('login-user').value.trim();
+        const pass = document.getElementById('login-pass').value;
+        loginAlert.hidden = true;
+
+        if (!user || !pass) {
+          setAlert(loginAlert, loginAlertText, '请先填写用户名和密码。');
+          return;
+        }
+
+        const mode = override || 'ok';
+        override = '';
+        busy = true;
+        setBusy(document.getElementById('login-submit'), true, '正在验证…');
+
+        setTimeout(() => {
+          busy = false;
+          setBusy(document.getElementById('login-submit'), false);
+          if (mode === 'bad') {
+            setAlert(loginAlert, loginAlertText, '用户名或密码错误。请检查后再试；连续 5 次失败会锁定 15 分钟。');
+            return;
+          }
+          if (mode === 'limit') {
+            setAlert(loginAlert, loginAlertText, '尝试次数过多，请 15 分钟后再试。');
+            return;
+          }
+          document.getElementById('success-title').textContent = '登录成功';
+          document.getElementById('success-text').innerHTML = '欢迎回来，<b id="success-user">' + user.replace(/[<>&]/g, '') + '</b>。足迹与设置已准备好。';
+          show('success');
+        }, 950);
+      });
+
+      document.getElementById('register-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (busy) return;
+        const user = document.getElementById('reg-user').value.trim();
+        const pass = document.getElementById('reg-pass').value;
+        const pass2 = document.getElementById('reg-pass2').value;
+        regAlert.hidden = true;
+
+        if (!usernameOk(user)) {
+          setAlert(regAlert, regAlertText, '用户名需为 3–20 位中文、字母、数字或下划线，且不能是纯数字。');
+          return;
+        }
+        if (!passwordOk(pass)) {
+          setAlert(regAlert, regAlertText, '密码需为 8–64 位，并至少包含一个字母和一个数字。');
+          return;
+        }
+        if (pass !== pass2) {
+          setAlert(regAlert, regAlertText, '两次输入的密码不一致。');
+          return;
+        }
+
+        const mode = override || 'ok';
+        override = '';
+        busy = true;
+        setBusy(document.getElementById('reg-submit'), true, '正在创建…');
+
+        setTimeout(() => {
+          busy = false;
+          setBusy(document.getElementById('reg-submit'), false);
+          if (mode === 'dup') {
+            setAlert(regAlert, regAlertText, '这个用户名已经被使用了，换一个试试。');
+            return;
+          }
+          document.getElementById('success-title').textContent = '注册成功，已自动登录';
+          document.getElementById('success-text').innerHTML = '欢迎，<b>' + user.replace(/[<>&]/g, '') + '</b>。不需要邮箱验证，现在就可以开始。';
+          show('success');
+        }, 1100);
+      });
+
+      function fillLogin(user, pass) {
+        show('login');
+        document.getElementById('login-user').value = user;
+        document.getElementById('login-pass').value = pass;
+      }
+      function fillRegister(user, pass, pass2) {
+        show('register');
+        document.getElementById('reg-user').value = user;
+        document.getElementById('reg-pass').value = pass;
+        document.getElementById('reg-pass2').value = pass2 ?? pass;
+      }
+
+      document.querySelectorAll('[data-demo]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const demo = button.dataset.demo;
+          if (demo === 'login-ok') {
+            fillLogin('shanhe', 'shanhe2026');
+            override = 'ok';
+            document.getElementById('login-form').requestSubmit();
+          } else if (demo === 'login-bad') {
+            fillLogin('shanhe', 'wrong-pass1');
+            override = 'bad';
+            document.getElementById('login-form').requestSubmit();
+          } else if (demo === 'login-limit') {
+            fillLogin('shanhe', 'wrong-pass1');
+            override = 'limit';
+            document.getElementById('login-form').requestSubmit();
+          } else if (demo === 'register-dup') {
+            fillRegister('shanhe', 'shanhe2026');
+            override = 'dup';
+            document.getElementById('register-form').requestSubmit();
+          } else if (demo === 'register-weak') {
+            fillRegister('yousheng', '12345678');
+            override = 'ok';
+            document.getElementById('register-form').requestSubmit();
+          } else if (demo === 'register-ok') {
+            fillRegister('yousheng', 'shanhe2026');
+            override = 'ok';
+            document.getElementById('register-form').requestSubmit();
+          }
+        });
+      });
+
+      const initial = location.hash.replace('#', '');
+      if (initial === 'register') show('register');
+      else if (initial === 'success') show('success');
+      else show('login');
+
+      window.addEventListener('hashchange', () => {
+        const hash = location.hash.replace('#', '');
+        if (hash === 'register') show('register');
+        else if (hash === 'success') show('success');
+        else if (hash === 'login') show('login');
+      });
+    })();
+  </script>
+</body>
+</html>

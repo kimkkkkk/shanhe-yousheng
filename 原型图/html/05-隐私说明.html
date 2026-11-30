@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>P-07 隐私说明 · 山河有声原型</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <main class="stage">
+    <section class="phone" aria-label="山河有声 隐私说明页 手机原型">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="screen">
+        <header class="statusbar" aria-hidden="true">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1 .8a10 10 0 0 1 13 0"/><path d="M3.6 3.6a6.4 6.4 0 0 1 7.8 0"/><path d="M6.2 6.4a3 3 0 0 1 2.6 0"/><circle cx="7.5" cy="9.4" r=".9" fill="currentColor" stroke="none"/></svg>
+            <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="14.5" height="6.2" rx="1.6" fill="currentColor"/><path d="M22.4 3.6v3.8c1-.3 1.6-.9 1.6-1.9s-.6-1.6-1.6-1.9Z" fill="currentColor" fill-opacity=".5"/></svg>
+          </span>
+        </header>
+
+        <header class="page-head">
+          <a class="icon-btn" href="01-首页.html" aria-label="返回首页">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </a>
+          <div class="page-title"><strong>隐私说明</strong><small>我们怎么处理你的照片与数据</small></div>
+          <span style="width:40px" aria-hidden="true"></span>
+        </header>
+
+        <div class="scroll" id="scroll">
+          <div class="privacy-body">
+            <p class="privacy-intro">能留在本机的，就不上传；必须转发的，说清楚发给了谁、用来做什么、会不会保存。</p>
+
+            <section class="privacy-section">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/></svg>
+              </span>
+              <div>
+                <h2>只保存在这台设备</h2>
+                <ul>
+                  <li>照片原图与压缩图、明信片、修图导出物；</li>
+                  <li>足迹里的图片与缩略图；</li>
+                  <li>方言、语速、自动定位等偏好；</li>
+                  <li>AI 解说结果缓存（最多 24 小时）。</li>
+                </ul>
+                <p class="muted" style="margin-top:5px;">在「足迹」或「设置 → 清除本机数据」里可以删除。</p>
+              </div>
+            </section>
+
+            <section class="privacy-section">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
+              </span>
+              <div>
+                <h2>保存在服务器</h2>
+                <ul>
+                  <li>账号：用户名、密码的不可逆哈希；</li>
+                  <li>会话：登录凭证的哈希、过期时间；</li>
+                  <li>开启同步时：足迹的文字、地点、场景、参数；</li>
+                  <li>AI 用量：当天次数，用于配额与防滥用。</li>
+                </ul>
+                <p class="muted" style="margin-top:5px;">服务器不保存照片、缩略图、原始定位坐标。</p>
+              </div>
+            </section>
+
+            <section class="privacy-section">
+              <span class="privacy-icon" aria-hidden="true" style="background:var(--clay-light);color:#7f3a25;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.6 4.9L18.5 8.5l-4.9 1.6L12 15l-1.6-4.9L5.5 8.5l4.9-1.6L12 2Z"/></svg>
+              </span>
+              <div>
+                <h2>发送给 DeepSeek</h2>
+                <p>只有在你点击「AI 深度解说」时才会发生：</p>
+                <ul>
+                  <li>一张压缩后的照片（长边约 1280px）；</li>
+                  <li>地点名称、场景类型与本地地方志片段；</li>
+                  <li>用于生成解说，生成完即丢弃，服务器不保存。</li>
+                </ul>
+                <p class="muted" style="margin-top:5px;">建议不要用含人脸、证件、门牌等敏感信息的照片调用 AI。DeepSeek 侧的数据处理以其服务条款为准。</p>
+              </div>
+            </section>
+
+            <section class="privacy-section">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>
+              </span>
+              <div>
+                <h2>我们不做的事</h2>
+                <ul>
+                  <li>不出售、出租你的数据；</li>
+                  <li>不投放广告，不接第三方统计脚本；</li>
+                  <li>不用你的照片训练我们自己的模型；</li>
+                  <li>不在后台偷偷上传照片——只有点 AI 时才转发。</li>
+                </ul>
+              </div>
+            </section>
+
+            <section class="privacy-section">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </span>
+              <div>
+                <h2>保留多久</h2>
+                <table class="data-table">
+                  <thead><tr><th>数据</th><th>保留</th></tr></thead>
+                  <tbody>
+                    <tr><td>照片 / 缩略图</td><td>不进入服务器</td></tr>
+                    <tr><td>会话</td><td>过期后 7 天内清理</td></tr>
+                    <tr><td>AI 用量</td><td>90 天</td></tr>
+                    <tr><td>账号与足迹文字</td><td>直到你注销账号</td></tr>
+                    <tr><td>注销后</td><td>立即删除账号、会话、足迹文字与设置</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="privacy-section">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.4-2.8 7.8-7 10-4.2-2.2-7-5.6-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <div>
+                <h2>你可以怎么选</h2>
+                <ul>
+                  <li>不登录也能用全部功能；</li>
+                  <li>关闭「足迹文字同步」，云端就不新增记录；</li>
+                  <li>不用 AI 解说，照片就完全不离开设备；</li>
+                  <li>随时清除本机数据，或注销账号删除云端数据。</li>
+                </ul>
+              </div>
+            </section>
+
+            <div style="display:grid;gap:8px;margin-top:20px;">
+              <a class="btn btn-primary btn-sm" href="04-账号设置.html">去设置里管理数据</a>
+              <a class="btn btn-ghost btn-sm" href="01-首页.html">返回首页</a>
+            </div>
+
+            <p class="privacy-foot">
+              版本 v2.0 · 最后更新 2026-11-30<br />
+              对应需求 FR-22、US-24–US-26。文案与实现不一致视为缺陷。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="notes" aria-label="原型说明">
+      <p class="eyebrow">Prototype · P-07</p>
+      <h1>隐私说明</h1>
+      <p>移动端 390×844，对应 FR-22、US-24–US-26。不是法律条款全文，而是让用户能看懂的数据地图。</p>
+
+      <h2>评审重点</h2>
+      <ul>
+        <li>四类边界：只在本机 / 服务器 / DeepSeek / 不做；</li>
+        <li>明确“服务器不保存照片、不保存原始坐标”；</li>
+        <li>AI 只在主动点击时发送，失败自动回退；</li>
+        <li>保留与删除写成可核对的时间，不写“永久保存”这种模糊话；</li>
+        <li>提供去设置与返回首页两个出口。</li>
+      </ul>
+
+      <h2>文案纪律</h2>
+      <ul>
+        <li>不写“绝对安全”“100% 隐私”这类无法证明的话；</li>
+        <li>不承诺第三方（DeepSeek）的行为，写“以其服务条款为准”；</li>
+        <li>实现变更时先改本页，再改代码。</li>
+      </ul>
+
+      <div class="legend"><span>FR-22</span><span>US-24–26</span><span>P0</span><span>非阻断</span></div>
+    </aside>
+  </main>
+</body>
+</html>

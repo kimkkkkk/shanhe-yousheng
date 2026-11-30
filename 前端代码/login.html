@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f2ecdd" />
+  <title>登录 · 山河有声</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+  <link rel="stylesheet" href="/src/auth/auth.css" />
+</head>
+<body class="auth-body" data-auth-mode="login">
+  <main class="auth-page">
+    <div class="auth-wrap">
+      <a class="auth-brand" href="/" aria-label="返回山河有声首页">
+        <span class="auth-seal">山河</span>
+        <span>
+          <strong>山河有声</strong>
+          <small>SHANHE YOUSHENG</small>
+        </span>
+      </a>
+
+      <section class="auth-card" aria-labelledby="auth-title">
+        <p class="auth-eyebrow">欢迎回来</p>
+        <h1 id="auth-title">回来看山河</h1>
+        <p class="auth-lede">登录后，足迹里的文字与设置可以跟着账号走。照片始终只留在你的设备里。</p>
+
+        <form class="auth-form" id="login-form" novalidate>
+          <div class="auth-field">
+            <label for="username">用户名</label>
+            <div class="auth-input-wrap">
+              <input id="username" name="username" type="text" autocomplete="username" maxlength="20" placeholder="3–20 位中文、字母、数字或下划线" required />
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="password">密码</label>
+            <div class="auth-input-wrap">
+              <input id="password" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="8–64 位" required />
+              <button class="auth-toggle" type="button" data-toggle-password="password" aria-label="显示密码">显示</button>
+            </div>
+          </div>
+
+          <div class="auth-row">
+            <label class="auth-check"><input type="checkbox" id="remember" /> 记住我 30 天</label>
+            <span style="font-size:10.5px;color:var(--ink-faint)">找回密码为 P1</span>
+          </div>
+
+          <div class="auth-alert" id="auth-alert" role="alert" hidden>
+            <span class="auth-alert-mark" aria-hidden="true">!</span>
+            <span id="auth-alert-text"></span>
+          </div>
+
+          <button class="auth-submit" id="auth-submit" type="submit">进入山河</button>
+          <a class="auth-ghost" id="guest-link" href="/">以游客身份继续</a>
+
+          <p class="auth-foot">还没有账号？<a class="auth-link" id="to-register" href="/register.html">注册一个</a></p>
+        </form>
+      </section>
+
+      <p class="auth-note">游客也能使用全部功能；登录后足迹文字与设置可跨设备同步（P1）。</p>
+    </div>
+  </main>
+
+  <svg class="auth-art" viewBox="0 0 240 160" fill="none" aria-hidden="true">
+    <path d="M0 132c30-6 44-34 74-42 24-7 38 10 62 4 26-7 36-38 66-32 22 5 32 28 38 32v66H0v-28Z" fill="#2f5c49" fill-opacity=".12"/>
+    <path d="M0 148c40-8 68-26 100-24 28 2 44 16 70 12 26-4 42-16 70-10v34H0v-12Z" fill="#2f5c49" fill-opacity=".18"/>
+  </svg>
+
+  <script type="module" src="/src/auth/page.js"></script>
+</body>
+</html>

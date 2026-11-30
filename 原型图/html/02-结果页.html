@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>P-04 识别结果页 · 山河有声原型</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <main class="stage">
+    <section class="phone" aria-label="山河有声 识别结果页 手机原型">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="screen">
+        <header class="statusbar" aria-hidden="true">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1 .8a10 10 0 0 1 13 0"/><path d="M3.6 3.6a6.4 6.4 0 0 1 7.8 0"/><path d="M6.2 6.4a3 3 0 0 1 2.6 0"/><circle cx="7.5" cy="9.4" r=".9" fill="currentColor" stroke="none"/></svg>
+            <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".6" y=".6" width="20" height="9.8" rx="3" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="14.5" height="6.2" rx="1.6" fill="currentColor"/><path d="M22.4 3.6v3.8c1-.3 1.6-.9 1.6-1.9s-.6-1.6-1.6-1.9Z" fill="currentColor" fill-opacity=".5"/></svg>
+          </span>
+        </header>
+
+        <div class="topbar">
+          <a class="icon-btn" href="01-首页.html" aria-label="返回首页">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </a>
+          <div class="topbar-title">
+            <strong>西湖</strong>
+            <small>浙江 · 杭州</small>
+          </div>
+          <span class="user-chip"><span class="dot">客</span>游客</span>
+        </div>
+
+        <div class="scroll" id="scroll">
+          <div class="result-body">
+            <figure class="photo-card" style="margin:0">
+              <img src="../../前端代码/assets/demo-westlake.svg" alt="西湖湖面与远山的示例风景" />
+              <span class="scene-chip">湖光山色 <b>86%</b></span>
+              <figcaption class="photo-caption">
+                <h2>一湖烟水，半城诗</h2>
+                <p>GPS · 距你约 1.2 公里 · 来源：定位</p>
+              </figcaption>
+            </figure>
+
+            <div class="tabs" role="tablist" aria-label="内容分类">
+              <button class="tab" role="tab" id="tab-narration" aria-selected="true" aria-controls="panel-narration" data-tab="narration">解说</button>
+              <button class="tab" role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history" data-tab="history">山河志</button>
+              <button class="tab" role="tab" id="tab-food" aria-selected="false" aria-controls="panel-food" data-tab="food">风物</button>
+              <button class="tab" role="tab" id="tab-poem" aria-selected="false" aria-controls="panel-poem" data-tab="poem">诗里</button>
+            </div>
+
+            <!-- 解说 -->
+            <section class="tab-panel" id="panel-narration" role="tabpanel" aria-labelledby="tab-narration">
+              <article class="reading-card" id="reading-card" aria-live="polite">
+                <div class="reading-head">
+                  <h3 id="reading-title">西湖：一湖烟水半城诗</h3>
+                </div>
+
+                <div class="narration" id="narration">
+                  <p><span class="para-heading">画面</span>湖面像一张摊开的宣纸，远处的山把轮廓压得很低。岸边的树影被水揉碎，风一吹，又慢慢拼回去。</p>
+                  <p><span class="para-heading">此地</span>这里是杭州西湖。三面云山一面城，湖不算大，却把中国人的山水想象收得很满。</p>
+                  <p><span class="para-heading">旧事</span>白居易修过堤，苏东坡也修过堤。他们留下的不只是水工，还有把日子过成诗的习惯。</p>
+                  <p><span class="para-heading">风物</span>春天看苏堤桃柳，夏天看曲院风荷，秋天闻满陇桂雨，冬天等一场断桥残雪。龙井配藕粉，是本地人待客的温柔。</p>
+                  <p><span class="para-heading">诗里</span>“欲把西湖比西子，淡妆浓抹总相宜。”苏轼写这句时，西湖已经不只是风景，而是一个可以被反复端详的人。</p>
+                  <p><span class="para-heading">收束</span>你此刻看到的，是许多朝代共同养出来的一湖安静。别急着走，让风替你翻一页。</p>
+                </div>
+
+                <div class="skeleton" aria-hidden="true">
+                  <div class="sk-line"></div>
+                  <div class="sk-line"></div>
+                  <div class="sk-line short"></div>
+                  <div class="sk-line"></div>
+                  <div class="sk-line short"></div>
+                  <div class="loading-caption"><span class="pulse"></span>正在辨认山川、翻阅方志、润色音声…</div>
+                </div>
+
+                <div class="banner" id="ai-banner" role="status" hidden></div>
+              </article>
+
+              <div class="ai-panel" id="ai-panel">
+                <div class="ai-row">
+                  <strong>AI 深度解说</strong>
+                  <span class="quota">今日剩 <b id="quota-left">3</b> / 5 次</span>
+                </div>
+                <button class="ai-btn" type="button" id="ai-btn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.6 4.9L18.5 8.5l-4.9 1.6L12 15l-1.6-4.9L5.5 8.5l4.9-1.6L12 2Zm6.5 12l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z"/></svg>
+                  让 AI 重写这段解说
+                </button>
+                <p class="ai-note">图片会转发给 DeepSeek 用于本次生成，服务器不保存。失败时自动回到本地解说。</p>
+              </div>
+            </section>
+
+            <!-- 山河志 -->
+            <section class="tab-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+              <article class="reading-card">
+                <div class="reading-head"><h3>山河志</h3></div>
+                <div class="narration">
+                  <p><span class="para-heading">地理</span>西湖位于杭州市区西侧，三面环山，东面是城。湖体轮廓近似椭圆，苏堤、白堤把水面分成几片。</p>
+                  <p><span class="para-heading">来历</span>它原是与钱塘江相通的浅海湾，泥沙把湾口封住，才慢慢变成内湖。今天的湖岸，是历代疏浚与经营的结果。</p>
+                  <p><span class="para-heading">看什么</span>断桥、苏堤、三潭印月、雷峰塔。清晨和傍晚最好，旅行团少，湖面有雾。</p>
+                </div>
+              </article>
+            </section>
+
+            <!-- 风物 -->
+            <section class="tab-panel" id="panel-food" role="tabpanel" aria-labelledby="tab-food" hidden>
+              <article class="reading-card">
+                <div class="reading-head"><h3>风物与吃食</h3></div>
+                <div class="narration">
+                  <p><span class="para-heading">时节</span>春看苏堤桃柳，夏看曲院风荷，秋闻满陇桂雨，冬等断桥残雪。四季各有一件正事。</p>
+                  <p><span class="para-heading">吃什么</span>片儿川、东坡肉、龙井虾仁、藕粉。不必追网红店，老社区面馆的一碗片儿川往往更稳。</p>
+                  <p><span class="para-heading">带什么</span>龙井茶、藕粉、桂花糖。买茶先试喝，别在景区门口冲动下单。</p>
+                </div>
+              </article>
+            </section>
+
+            <!-- 诗里 -->
+            <section class="tab-panel" id="panel-poem" role="tabpanel" aria-labelledby="tab-poem" hidden>
+              <article class="reading-card">
+                <div class="reading-head"><h3>诗里此地</h3></div>
+                <div class="narration">
+                  <p><span class="para-heading">苏轼</span>水光潋滟晴方好，山色空蒙雨亦奇。欲把西湖比西子，淡妆浓抹总相宜。</p>
+                  <p><span class="para-heading">白居易</span>最爱湖东行不足，绿杨阴里白沙堤。</p>
+                  <p><span class="para-heading">杨万里</span>接天莲叶无穷碧，映日荷花别样红。</p>
+                </div>
+              </article>
+            </section>
+
+            <div class="action-grid" aria-label="接下来可以做什么">
+              <button class="action" type="button" data-action="editor">
+                <span class="action-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+                </span>
+                <span><b>修图出片</b><small>滤镜 · 调色 · 题字</small></span>
+              </button>
+              <button class="action" type="button" data-action="postcard">
+                <span class="action-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>
+                </span>
+                <span><b>水墨明信片</b><small>2:3 双联 · 4K 导出</small></span>
+              </button>
+              <button class="action" type="button" data-action="moment">
+                <span class="action-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-3a8.5 8.5 0 1 1 15-5.5Z"/></svg>
+                </span>
+                <span><b>一键朋友圈</b><small>4 种语气 · 可编辑</small></span>
+              </button>
+              <button class="action" type="button" data-action="save">
+                <span class="action-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M9 3v5h6V3"/><path d="M9 14h6"/></svg>
+                </span>
+                <span><b>收进足迹</b><small>只保存在本机</small></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <aside class="notes" aria-label="原型说明与演示控制">
+      <p class="eyebrow">Prototype · P-04</p>
+      <h1>识别结果页</h1>
+      <p>移动端 390×844，对应 FR-09–FR-18、US-09–US-20。重点评审 AI 解说的四种状态与降级。</p>
+
+      <h2>演示控制</h2>
+      <div class="demo-group">
+        <button class="demo-btn" type="button" data-state="idle"><span>本地解说（默认）</span><span>不花 AI</span></button>
+        <button class="demo-btn" type="button" data-state="loading"><span>AI 生成中</span><span>加载态</span></button>
+        <button class="demo-btn" type="button" data-state="success"><span>AI 生成成功</span><span>6 段</span></button>
+        <button class="demo-btn" type="button" data-state="error"><span>AI 失败降级</span><span>502/504</span></button>
+        <button class="demo-btn" type="button" data-state="quota"><span>今日配额用尽</span><span>429</span></button>
+      </div>
+
+      <h2>状态说明</h2>
+      <ul>
+        <li><b>本地解说</b>：上传后立即出现，离线可用，不调用 AI；</li>
+        <li><b>AI 生成中</b>：按钮禁用，卡片显示骨架屏，保留本地内容作为失败回退；</li>
+        <li><b>AI 成功</b>：显示 6 段 AI 改写解说，剩余次数减一；</li>
+        <li><b>AI 失败</b>：提示后回到本地解说，用户可再试；</li>
+        <li><b>配额用尽</b>：按钮禁用并显示重置时间，其他功能不受影响。</li>
+      </ul>
+
+      <h2>隐私文案</h2>
+      <p>在按钮下方常驻一句“图片会转发给 DeepSeek，服务器不保存”，不做阻断式弹窗；详细说明放 P-07 隐私页。</p>
+
+      <div class="legend">
+        <span>FR-11</span><span>US-11–13</span><span>P0</span><span>无外部图片</span>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const readingCard = document.getElementById('reading-card');
+      const narration = document.getElementById('narration');
+      const banner = document.getElementById('ai-banner');
+      const aiPanel = document.getElementById('ai-panel');
+      const aiBtn = document.getElementById('ai-btn');
+      const quotaLeft = document.getElementById('quota-left');
+      const readingTitle = document.getElementById('reading-title');
+      const toast = document.getElementById('toast');
+      const localHTML = narration.innerHTML;
+      const localTitle = readingTitle.textContent;
+      let remaining = 3;
+
+      const aiTitle = '西湖：把一湖烟水读成一首长诗';
+      const aiHTML = `
+        <p><span class="para-heading">画面</span>午后的光落在湖面上，像有人把一层薄金慢慢推开。远山的青是收着的，岸树的绿是散开的，水把两种颜色都接住。</p>
+        <p><span class="para-heading">此地</span>你站在杭州西湖边。它被三面云山轻轻围住，一面留给城市。湖不大，却装得下中国人对山水最耐心的一种想象。</p>
+        <p><span class="para-heading">旧事</span>白居易在这里修堤，苏东坡也在这里修堤。他们留下的不只是水利，更是一种把公共日子过成诗的能力。西湖的岸线，是一代代人慢慢商量出来的。</p>
+        <p><span class="para-heading">风物</span>春日的苏堤是桃柳，夏日的曲院是荷，秋天满陇的桂香会顺着山路下来。若坐下来吃一碗片儿川，配一碟藕粉，才算把杭州从眼里放进胃里。</p>
+        <p><span class="para-heading">诗里</span>苏轼说“欲把西湖比西子，淡妆浓抹总相宜”。他没有写西湖有多美，只写它经得起反复看——晴也好，雨也好，都成立。</p>
+        <p><span class="para-heading">收束</span>所以别急着拍完就走。沿着湖走一小段，等风把水面重新铺平。你带走的那张照片，会有今天的光。</p>`;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+      }
+
+      function setButton(label, disabled) {
+        aiBtn.innerHTML = label;
+        aiBtn.disabled = Boolean(disabled);
+        aiBtn.setAttribute('aria-busy', disabled ? 'true' : 'false');
+      }
+
+      function setState(state) {
+        readingCard.classList.remove('is-loading');
+        banner.hidden = true;
+        narration.innerHTML = localHTML;
+        readingTitle.textContent = localTitle;
+
+        if (state === 'idle') {
+          setButton('<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.6 4.9L18.5 8.5l-4.9 1.6L12 15l-1.6-4.9L5.5 8.5l4.9-1.6L12 2Z"/></svg>让 AI 重写这段解说', false);
+          quotaLeft.textContent = String(remaining);
+        } else if (state === 'loading') {
+          readingCard.classList.add('is-loading');
+          setButton('正在生成…', true);
+          quotaLeft.textContent = String(remaining);
+        } else if (state === 'success') {
+          narration.innerHTML = aiHTML;
+          readingTitle.textContent = aiTitle;
+          remaining = Math.max(0, remaining - 1);
+          quotaLeft.textContent = String(remaining);
+          setButton('再生成一次（消耗 1 次）', remaining === 0);
+        } else if (state === 'error') {
+          banner.hidden = false;
+          banner.textContent = 'AI 暂时不可用，已为你保留本地解说。可以稍后再试。';
+          setButton('再试一次', false);
+        } else if (state === 'quota') {
+          banner.hidden = false;
+          banner.textContent = '今天的 AI 解说次数已用完，明天 00:00 重置。本地解说、修图、明信片等功能不受影响。';
+          setButton('今日 AI 次数已用完', true);
+        }
+      }
+
+      aiBtn.addEventListener('click', () => {
+        if (state === 'quota') return;
+        setState('loading');
+        setTimeout(() => setState('success'), 2200);
+      });
+
+      let state = 'idle';
+      const demo = location.hash.replace('#', '');
+      const map = { 'ai-loading': 'loading', 'ai-success': 'success', 'ai-error': 'error', quota: 'quota' };
+      state = map[demo] || 'idle';
+      setState(state);
+
+      document.querySelectorAll('[data-state]').forEach((button) => {
+        button.addEventListener('click', () => setState(button.dataset.state));
+      });
+
+      document.querySelectorAll('[data-action]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const labels = { editor: '修图', postcard: '水墨明信片', moment: '朋友圈文案', save: '本机足迹' };
+          showToast('原型演示：下一步进入「' + labels[button.dataset.action] + '」。');
+        });
+      });
+
+      document.querySelectorAll('[data-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('[data-tab]').forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+          document.querySelectorAll('.tab-panel').forEach((panel) => { panel.hidden = true; });
+          document.getElementById('panel-' + tab.dataset.tab).hidden = false;
+          document.getElementById('scroll').scrollTop = 0;
+        });
+      });
+
+      window.addEventListener('hashchange', () => {
+        const next = map[location.hash.replace('#', '')] || 'idle';
+        state = next;
+        setState(state);
+      });
+    })();
+  </script>
+</body>
+</html>
