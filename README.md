@@ -19,6 +19,7 @@
 | [后端代码](后端代码/README.md) | 服务端、API、数据库访问 | Express + SQLite + 认证 + AI + 同步已实现 |
 | [测试代码](测试代码/README.md) | 单元测试、E2E、验收脚本 | 62 个单元测试 + 26 个 API 测试 + 浏览器验收 |
 | [Render 部署](开发文档/Render部署.md) | Render Blueprint 全栈部署步骤 | 推荐上线方式 |
+| [宝塔部署](开发文档/宝塔部署.md) | 阿里云 + 宝塔 + Nginx + Node 逐步清单 | 国内服务器可选 |
 
 根目录保留的是**工程入口与部署配置**：`package.json`、`start.cmd`、`config/`（安全头）、`deploy/`、`Dockerfile`、`docker-compose.yml`、`render.yaml`、`netlify.toml`、`vercel.json`、`wrangler.toml`、`.github/`。这些文件必须留在根目录才能被工具识别。
 
