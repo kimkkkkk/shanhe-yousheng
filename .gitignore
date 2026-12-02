@@ -40,5 +40,8 @@ desktop.ini
 # archived release snapshot (zip/checksums already ignored)
 开发文档/发布产物/
 
+# local Cloudflare tunnel binary and logs
+.tools/
+
 # local Windows permission repair records
 _acl-recovery/

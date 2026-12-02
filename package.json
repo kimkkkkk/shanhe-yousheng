@@ -6,6 +6,7 @@
   "description": "山河有声 — 用一张风景照，听见此地的山河故事（前端 v1.1 + Express/SQLite 后端）",
   "scripts": {
     "start": "node 后端代码/server.mjs",
+    "start:public": "node public.mjs",
     "build": "node 前端代码/scripts/build.mjs",
     "preview": "node 后端代码/server.mjs --root 前端代码/dist --port 4174",
     "check:dist": "node 前端代码/scripts/check-dist.mjs",
@@ -27,5 +28,8 @@
     "bcryptjs": "^3.0.3",
     "express": "^5.3.0",
     "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "localtunnel": "^2.0.2"
   }
 }

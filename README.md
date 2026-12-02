@@ -26,6 +26,24 @@
 
 ---
 
+## 手机 / 朋友临时访问
+
+双击根目录的 **`start-public.cmd`**：
+
+1. 自动启动本地服务；
+2. 自动建立临时公网 HTTPS 隧道（优先 Serveo，失败回退 localtunnel / Cloudflare）；
+3. 终端会打印一个可分享的 `https://...` 地址；
+4. 手机或朋友打开该地址即可。
+
+限制：
+
+- 电脑必须保持开机联网；
+- 这个地址是临时的，重启脚本后可能变化；
+- Serveo 免费隧道首次打开会显示安全提示，点「Continue to Site」即可；
+- 不要把正式账号密码交给不可信的人；
+- 这不是 Render 长期部署，只适合试用和给朋友看。
+
+
 ## 快速开始
 
 环境：Node.js **24+**（后端使用内置 `node:sqlite`）。前端本身仍可离线运行。
@@ -42,7 +60,8 @@ Windows 上也可以双击 `start.cmd`。如果终端提示「node 不是命令�
 
 | 命令 | 作用 |
 | --- | --- |
-| `npm start` | 启动本地静态服务器（`后端代码/server.mjs`，默认服务 `前端代码/`） |
+| `npm start` | 启动本地全栈服务（默认 `http://localhost:4173`） |
+| `npm run start:public` | 启动本地服务 + 临时 HTTPS 隧道 |
 | `npm test` | 运行 62 个单元测试 |
 | `npm run test:api` | 运行 26 个接口测试（认证 + AI + 同步，临时数据库） |
 | `npm run test:e2e:auth` | 登录注册全流程 E2E（需后端 + Chrome 调试端口） |
@@ -55,7 +74,7 @@ Windows 上也可以双击 `start.cmd`。如果终端提示「node 不是命令�
 | `npm run build` | 生成生产站点 `前端代码/dist/` |
 | `npm run check:dist` | 45 项上线前检查 |
 | `npm run preview` | 以生产安全头预览 `前端代码/dist/`（端口 4174） |
-| `npm run test:e2e` | 浏览器验收（需 Chrome 开启 `--remote-debugging-port=9222`） |
+| `npm run test:e2e` | 浏览器验收（需 Chrome 开启 `--remote-debugging-port=9333`） |
 
 ---
 
