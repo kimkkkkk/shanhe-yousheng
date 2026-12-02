@@ -8,24 +8,29 @@
 | --- | --- |
 | [00-缺口清单与下一步](00-缺口清单与下一步.md) | 当前距离「带登录的全栈应用」还缺什么 |
 | [v1.1-产品与技术说明](v1.1-产品与技术说明.md) | 现有离线识别、解说、定位、修图、PWA 的实现细节（v1.1 归档） |
-| [部署指南](部署指南.md) | Netlify / Vercel / Cloudflare / Docker + Caddy 部署 |
+| [部署指南](部署指南.md) | 静态托管说明（旧版）+ 全栈部署注意事项 |
+| [Render 部署](Render部署.md) | 推荐的 Render Node + 持久磁盘 + HTTPS 全栈部署 |
 | [GitHub协作](GitHub协作.md) | 提交、分支、推送与 GitHub Pages 配置 |
 | [接口设计/](接口设计/README.md) | REST API 契约：认证、AI、足迹、设置、错误码（[v1](接口设计/接口文档-v1.md)） |
 | [数据库设计/](数据库设计/README.md) | SQLite 表结构、DDL、索引、迁移（[v1](数据库设计/数据库设计-v1.md)） |
 | [发布产物/](发布产物/) | v1.1 的 ZIP、校验和与站点快照 |
 
-## 当前架构（v1.1）
+## 当前架构（v1.2）
 
 ```text
 浏览器（PWA，原生 JS + Canvas）
   ├─ 识别 / 解说 / 文案 / 明信片：src/logic（纯函数）
-  ├─ 数据：src/data（53 地标、13 场景、5 方言）
+  ├─ 数据：src/data（53 精选地标、333 地级市、34 省级地区）
   ├─ 状态与交互：src/app.js
-  └─ 存储：localStorage（足迹、设置）
-静态服务（后端代码/server.mjs）：只提供文件、健康检查、安全头
+  └─ 存储：localStorage（照片/足迹）+ 同源 API
+Node/Express（后端代码/server.mjs）
+  ├─ 认证：bcrypt + HttpOnly Cookie 会话
+  ├─ AI：DeepSeek 图片转发，不保存图片
+  ├─ 同步：足迹文字、设置
+  └─ SQLite：账号、会话、足迹文字、设置、AI 用量
 ```
 
-没有账号、没有数据库、没有业务 API；所有内容在本机生成。
+部署时需要 Node 进程和持久化数据库；纯静态托管不够。
 
 ## 根目录入口文件（不要移动）
 

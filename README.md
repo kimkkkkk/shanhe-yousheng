@@ -4,7 +4,7 @@
 
 上传一张风景照片，应用在本机完成画面理解，生成普通话 + 方言双语音解；读取定位或手动选点后，讲出此地的历史文化；还能修图、做水墨明信片、生成朋友圈文案，并把记忆收进本机足迹。
 
-当前仓库已按 **Spec Coding（规格驱动开发）** 的工程结构重新整理，准备从「纯前端 PWA」升级为「带登录与后端的全栈应用」。
+当前仓库是**带登录、AI 解说、足迹/设置同步的全栈应用**：前端仍是可离线使用的 PWA，后端是 Node.js + Express + SQLite。前端、后端、数据库、测试与 Spec 文档都放在对应目录。
 
 ---
 
@@ -15,11 +15,12 @@
 | [需求文档](需求文档/README.md) | 需求说明、用户故事、验收标准、参考截图 | PRD 与 28 条用户故事已产出（PRD v1.0） |
 | [原型图](原型图/README.md) | 页面原型、交互说明、线框图 | P-01–P-07 全部首版已产出 |
 | [开发文档](开发文档/README.md) | 架构、接口设计、数据库设计、部署与协作 | 接口 v1 与数据库 v1 已产出 |
-| [前端代码](前端代码/README.md) | 现有 PWA + 登录/注册页 | 登录与 AI 按钮均已接真实 API |
-| [后端代码](后端代码/README.md) | 服务端、API、数据库访问 | Express + SQLite + 认证 + AI 路由已实现 |
+| [前端代码](前端代码/README.md) | PWA + 登录/注册页 | 登录、AI、足迹/设置同步已接真实 API |
+| [后端代码](后端代码/README.md) | 服务端、API、数据库访问 | Express + SQLite + 认证 + AI + 同步已实现 |
 | [测试代码](测试代码/README.md) | 单元测试、E2E、验收脚本 | 62 个单元测试 + 26 个 API 测试 + 浏览器验收 |
+| [Render 部署](开发文档/Render部署.md) | Render Blueprint 全栈部署步骤 | 推荐上线方式 |
 
-根目录保留的是**工程入口与部署配置**：`package.json`、`start.cmd`、`config/`（安全头）、`deploy/`、`Dockerfile`、`docker-compose.yml`、`netlify.toml`、`vercel.json`、`wrangler.toml`、`.github/`。这些文件必须留在根目录才能被工具识别。
+根目录保留的是**工程入口与部署配置**：`package.json`、`start.cmd`、`config/`（安全头）、`deploy/`、`Dockerfile`、`docker-compose.yml`、`render.yaml`、`netlify.toml`、`vercel.json`、`wrangler.toml`、`.github/`。这些文件必须留在根目录才能被工具识别。
 
 > `_acl-recovery/` 是本次修复 Windows 文件权限时生成的诊断与回退记录，不属于项目内容，确认无问题后可删除。
 

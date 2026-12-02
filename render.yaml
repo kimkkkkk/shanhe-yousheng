@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: shanhe-yousheng
+    runtime: node
+    plan: starter
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_ROOT
+        value: 前端代码/dist
+      - key: DATABASE_PATH
+        value: /var/data/shanhe.db
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEEPSEEK_API_KEY
+        sync: false
+    disk:
+      name: shanhe-data
+      mountPath: /var/data
+      sizeGB: 1
