@@ -1,12 +1,17 @@
 import { CORE_PLACES } from './places-core.js';
 import { MORE_PLACES } from './places-more.js';
+import { CITY_SAMPLES } from './cities.js';
+import { REGION_PLACES } from './regions.js';
 
-export const PLACES = [...CORE_PLACES, ...MORE_PLACES];
+export const CURATED_PLACES = [...CORE_PLACES, ...MORE_PLACES];
+export const PLACES = [...CURATED_PLACES, ...CITY_SAMPLES, ...REGION_PLACES];
 export const PLACE_MAP = Object.fromEntries(PLACES.map((p) => [p.id, p]));
 
 export function placeById(id) {
   return PLACE_MAP[id] || null;
 }
+
+export { findRegionPlace } from './regions.js';
 
 function normalize(text) {
   return String(text || '')
@@ -35,7 +40,7 @@ export function searchPlaces(query, limit = 8) {
     else if (aliases.some((a) => a.startsWith(q))) score = 45;
     else if (aliases.some((a) => a.includes(q))) score = 35;
     else if (region.includes(q)) score = 25;
-    if (score > 0) scored.push({ place, score });
+    if (score > 0) scored.push({ place, score: score + (place.isCity ? 0 : 2) });
   }
   return scored
     .sort((a, b) => b.score - a.score || a.place.name.localeCompare(b.place.name, 'zh-Hans-CN'))

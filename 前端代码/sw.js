@@ -1,5 +1,5 @@
 /* 山河有声 · 离线缓存（照片与故事都在本机，不经过网络） */
-const VERSION = '1.0.0';
+const VERSION = '1.1.2';
 const CACHE = `shanhe-${VERSION}`;
 const CORE = [
   '/',
@@ -9,6 +9,7 @@ const CORE = [
   '/src/app.js',
   '/src/auth/client.js',
   '/src/api/ai.js',
+  '/src/api/sync.js',
   '/src/ui/editor.js',
   '/src/ui/postcard.js',
   '/src/logic/recognizer.js',
@@ -21,6 +22,8 @@ const CORE = [
   '/src/data/scenes.js',
   '/src/data/dialects.js',
   '/src/data/places.js',
+  '/src/data/cities.js',
+  '/src/data/regions.js',
   '/src/data/places-core.js',
   '/src/data/places-more.js',
   '/src/data/postcard-copy.js',

@@ -49,7 +49,8 @@ export function formatCoords(lat, lon) {
  */
 export function nearbyPlaces(lat, lon, limit = 4) {
   const here = { lat, lon };
-  return PLACES.map((place) => {
+  return PLACES.filter((place) => !place.isCity && !place.isRegion)
+    .map((place) => {
     const distanceKm = haversineKm(here, place);
     const bearing = bearingDegrees(here, place);
     return {

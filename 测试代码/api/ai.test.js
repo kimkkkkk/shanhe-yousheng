@@ -170,6 +170,16 @@ test('AI timeout returns 504 and refunds quota', async () => {
   assert.equal(recovered.json.usage.used, 1);
 });
 
+test('city-level place is accepted', async () => {
+  const city = await requestAi({ form: imageForm({ placeId: 'city-luoyang' }) });
+  assert.equal(city.status, 200);
+  assert.equal(city.json.narration.paragraphs.length, 6);
+
+  const region = await requestAi({ form: imageForm({ placeId: 'region-zhejiang' }) });
+  assert.equal(region.status, 200);
+  assert.equal(region.json.narration.paragraphs.length, 6);
+});
+
 test('logged-in user uses the higher quota', async () => {
   const account = await register('aiuser');
   assert.equal(account.status, 201);

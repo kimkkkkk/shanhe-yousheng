@@ -1,6 +1,6 @@
 # 后端代码
 
-> 当前状态：**Express + SQLite + 认证 API + AI 解说路由已可运行**。注册、登录、退出、当前用户、健康检查、AI 解说已实现；足迹/设置同步（P1）待接。
+> 当前状态：**Express + SQLite + 认证 + AI 解说 + 足迹/设置同步已可运行**。注册、登录、退出、当前用户、健康检查、AI 解说、文字足迹与设置同步已实现。
 
 ## 目录
 
@@ -12,9 +12,12 @@
 │  ├─ config.mjs              # .env 读取、AI/服务配置
 │  ├─ db/
 │  │  ├─ database.mjs         # node:sqlite 连接、迁移、事务
-│  │  └─ migrations/001_init.sql
+│  │  └─ migrations/001_init.sql、002_p1_sync.sql
 │  ├─ http/                   # cookies、错误、请求 ID、Origin 校验
 │  ├─ routes/auth.mjs         # 注册/登录/退出/me
+│  ├─ routes/ai.mjs           # AI 解说：图片校验、配额、方言
+│  ├─ routes/memories.mjs     # 足迹文字同步
+│  ├─ routes/settings.mjs     # 设置同步
 │  └─ services/
 │     ├─ auth.mjs             # bcrypt、会话、登录限流
 │     ├─ deepseek.mjs         # DeepSeek Chat Completions 客户端
@@ -35,6 +38,31 @@ node 后端代码/server.mjs --port 4300 --root 前端代码
 
 首次启动会自动创建 `后端代码/data/shanhe.db` 并执行迁移；数据库文件已被 `.gitignore` 忽略。
 
+## 查看数据库
+
+推荐用只读脚本，不会显示密码哈希或会话 Token：
+
+```bash
+npm.cmd run db:users
+npm.cmd run db:users -- --user Kim
+```
+
+也可以直接双击项目根目录的 **`db-users.cmd`**，或在命令行运行：
+
+```bash
+node db-users.mjs
+```
+
+也可以把 `后端代码/data/shanhe.db` 用 **DB Browser for SQLite** 只读打开，重点看：
+
+- `users`：账号、状态、注册时间、最近登录时间；
+- `sessions`：有效会话数量（不要复制/公开 Token 哈希）；
+- `memories`：足记文字记录；
+- `user_settings`：方言、语速、自动定位、题字；
+- `ai_usage`：每日 AI 次数统计。
+
+服务运行时数据库处于 WAL 模式，建议用脚本查看；如果复制备份，请同时复制 `shanhe.db`、`shanhe.db-wal`、`shanhe.db-shm`，或先停止服务。
+
 ## 已实现接口
 
 | 方法 | 路径 | 说明 |
@@ -45,6 +73,12 @@ node 后端代码/server.mjs --port 4300 --root 前端代码
 | POST | `/api/v1/auth/logout` | 撤销当前会话并清 Cookie |
 | GET | `/api/v1/auth/me` | 当前用户；未登录 401 |
 | POST | `/api/v1/ai/narrate` | multipart 图片 + 地点/场景/方言 → 6 段解说；游客/登录配额 |
+| GET | `/api/v1/memories` | 当前用户的文字足迹列表（分页 ≤50） |
+| POST | `/api/v1/memories` | 新建文字足迹；只收文字/元数据 |
+| PUT | `/api/v1/memories/:id` | 按客户端 ID 幂等新建/更新（同步用） |
+| DELETE | `/api/v1/memories/:id` | 删除自己的足迹；越权返回 404 |
+| GET | `/api/v1/settings` | 默认方言、语速、自动定位、题字 |
+| PUT | `/api/v1/settings` | 部分更新设置 |
 
 安全行为：
 
@@ -77,11 +111,11 @@ node 后端代码/server.mjs --port 4300 --root 前端代码
 ## 测试
 
 ```bash
-npm test          # 60 个单元测试（含 DeepSeek 客户端与 6 段校验）
-npm run test:api  # 20 个接口测试（认证 + AI，临时数据库，真实 HTTP）
+npm test          # 62 个单元测试（含 DeepSeek 客户端与 6 段校验）
+npm run test:api  # 26 个接口测试（认证 + AI + 同步，临时数据库，真实 HTTP）
 ```
 
-接口测试覆盖：健康检查、迁移、注册、重名、弱密码、非法用户名、跨域拒绝、登录、me、退出、错误密码、5 次失败锁定、无 Cookie 401、静态首页、AI 6 段返回、游客/用户配额、图片魔数、超时/格式错误退款。
+接口测试覆盖：健康检查、迁移、注册、重名、弱密码、非法用户名、跨域拒绝、登录、me、退出、错误密码、5 次失败锁定、无 Cookie 401、AI 6 段/配额/退款/城市地点、足迹 CRUD/越权/脱敏、设置校验。
 
 ## 已实现：DeepSeek 客户端（2026-11-30）
 
@@ -104,8 +138,8 @@ npm run ai:smoke
 | 能力 | 状态 |
 | --- | --- |
 | `POST /api/v1/ai/narrate` | ✅ 已实现（图片内存转发、方言风格、配额、超时/失败退款、6 段校验） |
-| 足迹文字同步 | P1，接口与表已设计 |
-| 设置同步 | P1，接口与表已设计 |
+| 足迹文字同步 | ✅ 已实现（GET/POST/PUT/DELETE，不含图片/坐标） |
+| 设置同步 | ✅ 已实现（方言、语速、自动定位、题字） |
 | 修改密码 / 恢复码 / 注销 | P1 |
 | 审计日志 | P1，表设计已留 |
 | 生产部署 | 反向代理、备份、进程守护 |

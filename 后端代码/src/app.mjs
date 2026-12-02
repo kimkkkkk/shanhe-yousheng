@@ -10,6 +10,8 @@ import {
 } from './http/security.mjs';
 import { createAuthRouter } from './routes/auth.mjs';
 import { createAiRouter } from './routes/ai.mjs';
+import { createMemoriesRouter } from './routes/memories.mjs';
+import { createSettingsRouter } from './routes/settings.mjs';
 
 export function createApp({ db, config, limiter, aiClient } = {}) {
   if (!db) throw new Error('createApp 需要数据库连接');
@@ -48,6 +50,8 @@ export function createApp({ db, config, limiter, aiClient } = {}) {
 
   app.use('/api/v1/auth', createAuthRouter({ db, config, limiter }));
   app.use('/api/v1/ai', createAiRouter({ db, config, aiClient }));
+  app.use('/api/v1/memories', createMemoriesRouter({ db, config }));
+  app.use('/api/v1/settings', createSettingsRouter({ db, config }));
 
   app.use('/api', (req, res) => {
     res.status(404).json({

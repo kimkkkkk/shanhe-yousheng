@@ -78,9 +78,9 @@ test('health returns db up', async () => {
   assert.ok(result.json.version);
 });
 
-test('migration table records 001_init', () => {
+test('migration table records 001_init and 002_p1_sync', () => {
   const rows = db.prepare('SELECT version FROM schema_migrations').all();
-  assert.deepEqual(rows.map((row) => row.version), ['001_init']);
+  assert.deepEqual(rows.map((row) => row.version), ['001_init', '002_p1_sync']);
 });
 
 test('register creates user, cookie and default settings', async () => {

@@ -17,7 +17,7 @@
 | [开发文档](开发文档/README.md) | 架构、接口设计、数据库设计、部署与协作 | 接口 v1 与数据库 v1 已产出 |
 | [前端代码](前端代码/README.md) | 现有 PWA + 登录/注册页 | 登录与 AI 按钮均已接真实 API |
 | [后端代码](后端代码/README.md) | 服务端、API、数据库访问 | Express + SQLite + 认证 + AI 路由已实现 |
-| [测试代码](测试代码/README.md) | 单元测试、E2E、验收脚本 | 60 个单元测试 + 20 个 API 测试 + 浏览器验收 |
+| [测试代码](测试代码/README.md) | 单元测试、E2E、验收脚本 | 62 个单元测试 + 26 个 API 测试 + 浏览器验收 |
 
 根目录保留的是**工程入口与部署配置**：`package.json`、`start.cmd`、`config/`（安全头）、`deploy/`、`Dockerfile`、`docker-compose.yml`、`netlify.toml`、`vercel.json`、`wrangler.toml`、`.github/`。这些文件必须留在根目录才能被工具识别。
 
@@ -42,10 +42,15 @@ Windows 上也可以双击 `start.cmd`。如果终端提示「node 不是命令�
 | 命令 | 作用 |
 | --- | --- |
 | `npm start` | 启动本地静态服务器（`后端代码/server.mjs`，默认服务 `前端代码/`） |
-| `npm test` | 运行 60 个单元测试 |
-| `npm run test:api` | 运行 20 个接口测试（认证 + AI，临时数据库） |
+| `npm test` | 运行 62 个单元测试 |
+| `npm run test:api` | 运行 26 个接口测试（认证 + AI + 同步，临时数据库） |
 | `npm run test:e2e:auth` | 登录注册全流程 E2E（需后端 + Chrome 调试端口） |
 | `npm run test:e2e:ai` | 结果页 AI 全流程 E2E（会消耗少量 DeepSeek Token） |
+| `npm run test:e2e:sync` | 足迹/设置同步 E2E（注册→保存→拉回→删除） |
+| `npm run test:e2e:city` | 地级市 E2E（搜索洛阳→选城市→城市卡） |
+| `npm run test:e2e:region` | 地区确认 E2E（搜索浙江→点确定→不选景点） |
+| `npm run db:users` | 只读查看用户、会话、足迹、设置统计（不显示密码） |
+| 双击 `db-users.cmd` | 同上，适合不熟悉命令行的场景 |
 | `npm run build` | 生成生产站点 `前端代码/dist/` |
 | `npm run check:dist` | 45 项上线前检查 |
 | `npm run preview` | 以生产安全头预览 `前端代码/dist/`（端口 4174） |

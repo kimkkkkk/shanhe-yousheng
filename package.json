@@ -14,7 +14,11 @@
     "test:e2e": "node 测试代码/e2e/browser-check.mjs",
     "test:e2e:auth": "node 测试代码/e2e/auth-flow.mjs",
     "test:e2e:ai": "node 测试代码/e2e/ai-flow.mjs",
-    "ai:smoke": "node 后端代码/scripts/smoke-deepseek.mjs"
+    "test:e2e:sync": "node 测试代码/e2e/sync-flow.mjs",
+    "test:e2e:city": "node 测试代码/e2e/city-sample.mjs",
+    "test:e2e:region": "node 测试代码/e2e/region-confirm.mjs",
+    "ai:smoke": "node 后端代码/scripts/smoke-deepseek.mjs",
+    "db:users": "node 后端代码/scripts/db-users.mjs"
   },
   "engines": {
     "node": ">=24"

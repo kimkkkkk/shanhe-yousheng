@@ -1,6 +1,6 @@
 import { SCENES, sceneById } from './data/scenes.js';
 import { DIALECTS, dialectById } from './data/dialects.js';
-import { searchPlaces, placeById } from './data/places.js';
+import { searchPlaces, placeById, findRegionPlace } from './data/places.js';
 import { analyzeImageData } from './logic/recognizer.js';
 import {
   buildNarration,
@@ -35,6 +35,13 @@ import { PhotoEditor } from './ui/editor.js';
 import { PostcardStudio } from './ui/postcard.js';
 import { createAuthApi } from './auth/client.js';
 import { requestAiNarration } from './api/ai.js';
+import {
+  deleteMemory,
+  getSettings,
+  listMemories,
+  putMemory,
+  putSettings
+} from './api/sync.js';
 
 const authApi = createAuthApi();
 
@@ -44,7 +51,9 @@ const authApi = createAuthApi();
 
 const HISTORY_KEY = 'shanhe.history.v1';
 const SETTINGS_KEY = 'shanhe.settings.v1';
-const MAX_HISTORY = 6;
+const PENDING_DELETES_KEY = 'shanhe.pendingDeletes.v1';
+const MAX_HISTORY = 50;
+const MAX_IMAGE_HISTORY = 6;
 const APP_VERSION = '1.1.0';
 
 const AI_DIALECT_OPTIONS = [
@@ -67,7 +76,8 @@ const DEFAULT_SETTINGS = {
   dialect: 'sichuan',
   rate: 1,
   autoLocate: false,
-  watermark: true
+  watermark: true,
+  updatedAt: null
 };
 
 const DEMOS = [
@@ -142,6 +152,9 @@ const UNLOCATED_PLACE = {
 const speech = new SpeechPlayer();
 let deferredInstallPrompt = null;
 let toastTimer = 0;
+let settingsSyncTimer = 0;
+let memorySyncTimer = 0;
+let syncInFlight = false;
 let overlayLastFocus = null;
 let analysisToken = 0;
 let processingTimers = [];
@@ -171,6 +184,9 @@ const state = {
   aiDialect: 'mandarin',
   aiSpeaking: false,
   aiVoiceNote: '',
+  syncStatus: 'idle',
+  lastSyncedAt: null,
+  pendingDeletes: loadPendingDeletes(),
   history: loadHistory(),
   savedMemoryId: null,
   pendingPlaceId: null,
@@ -228,19 +244,22 @@ function loadSettings() {
       dialect,
       rate: Number.isFinite(parsed.rate) ? Math.min(1.5, Math.max(0.7, parsed.rate)) : 1,
       autoLocate: Boolean(parsed.autoLocate),
-      watermark: parsed.watermark !== false
+      watermark: parsed.watermark !== false,
+      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
 }
 
-function persistSettings() {
+function persistSettings(markDirty = true) {
+  if (markDirty) state.settings.updatedAt = new Date().toISOString();
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
   } catch {
     /* 隐私模式或存储已满：应用仍可继续使用 */
   }
+  if (markDirty) scheduleSettingsSync();
 }
 
 function loadHistory() {
@@ -249,7 +268,9 @@ function loadHistory() {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((entry) => entry && typeof entry === 'object' && entry.image);
+    return parsed.filter(
+      (entry) => entry && typeof entry === 'object' && (entry.image || entry.cloudOnly)
+    );
   } catch {
     return [];
   }
@@ -262,6 +283,273 @@ function persistHistory(entries) {
   } catch {
     return false;
   }
+}
+
+function loadPendingDeletes() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PENDING_DELETES_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistPendingDeletes() {
+  try {
+    localStorage.setItem(PENDING_DELETES_KEY, JSON.stringify(state.pendingDeletes));
+  } catch {
+    /* ignore */
+  }
+}
+
+function visibleHistory() {
+  const userId = state.user?.id ?? null;
+  if (!userId) return state.history.filter((entry) => !entry.ownerId);
+  return state.history.filter(
+    (entry) => !entry.ownerId || Number(entry.ownerId) === Number(userId)
+  );
+}
+
+function sortHistory(entries) {
+  return [...entries].sort((a, b) => {
+    const at = Date.parse(a.createdAt || 0) || 0;
+    const bt = Date.parse(b.createdAt || 0) || 0;
+    return bt - at;
+  });
+}
+
+function trimHistory(entries) {
+  const kept = [];
+  let images = 0;
+  for (const entry of sortHistory(entries)) {
+    if (entry.image) {
+      if (images >= MAX_IMAGE_HISTORY) {
+        kept.push({ ...entry, image: '', cloudOnly: true });
+        continue;
+      }
+      images += 1;
+    }
+    kept.push(entry);
+    if (kept.length >= MAX_HISTORY) break;
+  }
+  return kept;
+}
+
+/* ------------------------------------------------------------------ */
+/* P1 sync: settings + memory text                                    */
+/* ------------------------------------------------------------------ */
+
+function toServerSettings(settings) {
+  return {
+    defaultDialect: settings.dialect,
+    speechRate: settings.rate,
+    autoLocate: Boolean(settings.autoLocate),
+    watermark: Boolean(settings.watermark)
+  };
+}
+
+function applyServerSettings(server) {
+  if (DIALECTS.some((dialect) => dialect.id === server.defaultDialect)) {
+    state.settings.dialect = server.defaultDialect;
+  }
+  if (Number.isFinite(Number(server.speechRate))) {
+    state.settings.rate = Math.min(1.5, Math.max(0.7, Number(server.speechRate)));
+  }
+  state.settings.autoLocate = Boolean(server.autoLocate);
+  state.settings.watermark = Boolean(server.watermark);
+  state.settings.updatedAt = server.updatedAt || new Date().toISOString();
+  persistSettings(false);
+  if (!state.dialectTouched) {
+    state.dialect = state.settings.dialect;
+    state.aiDialect = state.settings.dialect;
+  }
+}
+
+async function syncSettingsToCloud() {
+  if (!state.user) return;
+  const saved = await putSettings(toServerSettings(state.settings));
+  state.settings.updatedAt = saved.updatedAt;
+  persistSettings(false);
+}
+
+async function syncSettingsFromCloud() {
+  if (!state.user) return;
+  const server = await getSettings();
+  const localAt = Date.parse(state.settings.updatedAt || 0) || 0;
+  const serverAt = Date.parse(server.updatedAt || 0) || 0;
+  if (localAt && localAt > serverAt + 1000) {
+    await syncSettingsToCloud();
+  } else {
+    applyServerSettings(server);
+  }
+}
+
+function scheduleSettingsSync() {
+  if (!state.user) return;
+  clearTimeout(settingsSyncTimer);
+  settingsSyncTimer = window.setTimeout(() => {
+    syncSettingsToCloud().catch(() => {
+      state.syncStatus = 'error';
+    });
+  }, 600);
+}
+
+function toServerMemory(entry) {
+  return {
+    id: entry.id,
+    placeId: entry.placeId || 'unknown',
+    sceneId: entry.sceneId || 'mountain-green',
+    title: entry.narrationTitle || entry.placeName || '山河记忆',
+    narrationText: entry.narrationText || '',
+    dialectId: entry.dialectId || 'mandarin',
+    createdAt: entry.createdAt,
+    params: {
+      summary: entry.summary || '',
+      sceneName: entry.sceneName || '',
+      placeName: entry.placeName || '',
+      confidence: entry.confidence,
+      palette: entry.palette || [],
+      momentDraft: entry.momentDraft ?? null,
+      momentStyle: entry.momentStyle || 'literary',
+      momentSeed: entry.momentSeed ?? 0,
+      placeMeta: entry.placeMeta || null
+    }
+  };
+}
+
+function memoryToEntry(remote, local) {
+  const params = remote.params || {};
+  const image = local?.image || '';
+  const placeId = remote.placeId === 'unknown' ? null : remote.placeId;
+  return {
+    ...(local || {}),
+    id: remote.id,
+    ownerId: state.user?.id ?? null,
+    placeId,
+    placeName: params.placeName || local?.placeName || remote.title,
+    sceneId: remote.sceneId,
+    sceneName: params.sceneName || local?.sceneName || '',
+    summary: params.summary || local?.summary || '',
+    confidence: params.confidence ?? local?.confidence,
+    palette: params.palette || local?.palette || [],
+    narrationTitle: remote.title,
+    narrationText: remote.narrationText,
+    dialectId: remote.dialectId,
+    dialect: aiDialectById(remote.dialectId).name,
+    momentDraft: params.momentDraft !== undefined ? params.momentDraft : local?.momentDraft ?? null,
+    momentStyle: params.momentStyle || local?.momentStyle || 'literary',
+    momentSeed: params.momentSeed ?? local?.momentSeed ?? 0,
+    placeMeta: params.placeMeta || local?.placeMeta || null,
+    createdAt: remote.createdAt,
+    updatedAt: remote.updatedAt,
+    image,
+    cloudOnly: !image,
+    remoteSynced: true
+  };
+}
+
+async function flushPendingDeletes() {
+  if (!state.user || !state.pendingDeletes.length) return;
+  const remaining = [];
+  for (const id of state.pendingDeletes) {
+    try {
+      await deleteMemory(id);
+    } catch (error) {
+      if (error?.status !== 404) remaining.push(id);
+    }
+  }
+  state.pendingDeletes = remaining;
+  persistPendingDeletes();
+}
+
+async function syncMemories() {
+  if (!state.user) return false;
+  const userId = state.user.id;
+  await flushPendingDeletes();
+
+  const data = await listMemories({ pageSize: 50 });
+  const cloud = Array.isArray(data?.items) ? data.items : [];
+  const cloudById = new Map(cloud.map((memory) => [memory.id, memory]));
+  const local = state.history.filter(
+    (entry) => !entry.ownerId || Number(entry.ownerId) === Number(userId)
+  );
+  const localIds = new Set(local.map((entry) => entry.id));
+  let changed = false;
+
+  for (const entry of local) {
+    if (!entry.ownerId) {
+      entry.ownerId = userId;
+      changed = true;
+    }
+    const remote = cloudById.get(entry.id);
+    const localAt = Date.parse(entry.updatedAt || entry.createdAt || 0) || 0;
+    const remoteAt = Date.parse(remote?.updatedAt || 0) || 0;
+    const needsUpload = !remote || localAt > remoteAt + 1000 || entry.remoteSynced === false;
+    if (needsUpload) {
+      const saved = await putMemory(toServerMemory(entry));
+      Object.assign(entry, memoryToEntry(saved, entry));
+      changed = true;
+    } else {
+      Object.assign(entry, memoryToEntry(remote, entry));
+      changed = true;
+    }
+  }
+
+  for (const remote of cloud) {
+    if (localIds.has(remote.id) || state.pendingDeletes.includes(remote.id)) continue;
+    state.history.push(memoryToEntry(remote, null));
+    changed = true;
+  }
+
+  if (changed) {
+    state.history = trimHistory(state.history);
+    persistHistory(state.history);
+  }
+  return changed;
+}
+
+function scheduleMemorySync() {
+  if (!state.user) return;
+  clearTimeout(memorySyncTimer);
+  memorySyncTimer = window.setTimeout(() => {
+    syncMemories().catch(() => {
+      state.syncStatus = 'error';
+    });
+  }, 700);
+}
+
+async function syncAll({ silent = false } = {}) {
+  if (!state.user || syncInFlight) return;
+  syncInFlight = true;
+  state.syncStatus = 'syncing';
+  if (state.view === 'history') render();
+  try {
+    const results = await Promise.allSettled([syncSettingsFromCloud(), syncMemories()]);
+    const failed = results.some((result) => result.status === 'rejected');
+    state.syncStatus = failed ? 'error' : 'synced';
+    if (!failed) state.lastSyncedAt = new Date().toISOString();
+    if (!silent && failed) toast('同步没有完成，稍后会再试', 'error');
+  } finally {
+    syncInFlight = false;
+    if (state.view === 'home' || state.view === 'history') render();
+  }
+}
+
+async function syncNow() {
+  if (!state.user) {
+    toast('登录后才能同步', 'error');
+    return;
+  }
+  await syncAll();
+  if (state.syncStatus === 'synced') toast('文字与设置已同步；照片仍只在本机');
+}
+
+function syncStatusText() {
+  if (!state.user) return '登录后可同步文字与设置；照片不会上传';
+  if (syncInFlight || state.syncStatus === 'syncing') return '正在同步文字与设置…';
+  if (state.syncStatus === 'error') return '同步失败，稍后会自动重试';
+  if (state.lastSyncedAt) return `已同步 · ${formatDate(state.lastSyncedAt, true)}`;
+  return '登录后自动同步文字与设置；照片仍只在本机';
 }
 
 function toast(message, type = 'normal') {
@@ -461,7 +749,8 @@ function render() {
 }
 
 function renderHome() {
-  const recent = state.history.slice(0, 3);
+  const visible = visibleHistory();
+  const recent = visible.filter((entry) => entry.image).slice(0, 3);
   return `
     <section class="hero">
       <div class="hero-copy">
@@ -626,31 +915,44 @@ function renderProcessing() {
 }
 
 function renderHistory() {
+  const history = visibleHistory();
+  const accountNote = state.user
+    ? '文字已同步到账号，照片仍只在本机。'
+    : '只保存在这台设备；登录后可同步文字与设置。';
   return `
     <section class="page-view">
       <div class="page-head">
         <div>
           <p class="page-eyebrow">MY FOOTPRINTS</p>
           <h1>我的足迹</h1>
-          <p>${state.history.length ? `共 ${state.history.length} 段山河记忆，只保存在这台设备。` : '听过、看过的山河，会在这里留下一枚书签。'}</p>
+          <p>${history.length ? `共 ${history.length} 段山河记忆，${accountNote}` : '听过、看过的山河，会在这里留下一枚书签。'}</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-ghost btn-sm" type="button" data-action="home">${icon('arrow-left')} 回到首页</button>
           ${
-            state.history.length
+            state.user
+              ? `<button class="btn btn-ghost btn-sm" type="button" data-action="sync-now">${icon('refresh')} 同步</button>`
+              : ''
+          }
+          ${
+            history.length
               ? `<button class="btn btn-ghost btn-sm" type="button" data-action="clear-history">${icon('trash')} 清空</button>`
               : ''
           }
         </div>
       </div>
       ${
-        state.history.length
+        history.length
           ? `<div class="history-grid">
-              ${state.history
+              ${history
                 .map(
                   (entry) => `
                   <article class="history-card">
-                    <img class="history-photo" src="${entry.image}" alt="${esc(entry.placeName || '山河记忆')}" loading="lazy">
+                    ${
+                      entry.image
+                        ? `<img class="history-photo" src="${entry.image}" alt="${esc(entry.placeName || '山河记忆')}" loading="lazy">`
+                        : `<div class="history-photo history-placeholder">${icon('scroll')}<span>文字已同步</span></div>`
+                    }
                     <button class="history-delete" type="button" data-action="delete-history" data-history-id="${esc(entry.id)}" aria-label="删除这条足迹">${icon('trash')}</button>
                     <div class="history-card-body">
                       <div class="history-meta">
@@ -660,14 +962,14 @@ function renderHistory() {
                         ${entry.dialect ? `<span class="dot"></span><span>${esc(entry.dialect)}</span>` : ''}
                       </div>
                       <h3>${esc(entry.placeName || '此处的山河')}</h3>
-                      <p>${esc(entry.summary || '')}</p>
+                      <p>${esc(entry.summary || '文字已同步，原图仍在拍摄它的设备上。')}</p>
                     </div>
                     <button class="history-open" type="button" data-action="open-history-entry" data-history-id="${esc(entry.id)}" aria-label="查看${esc(entry.placeName || '山河记忆')}"></button>
                   </article>`
                 )
                 .join('')}
               ${
-                state.history.length < 3
+                history.length < 3
                   ? `<button class="history-add" type="button" data-action="home">
                       <span class="history-add-icon">${icon('plus')}</span>
                       <strong>再听一段山河</strong>
@@ -1198,11 +1500,17 @@ function renderPlaceCard() {
       </div>
 
       <div class="story-tabs" role="tablist" aria-label="地方志分类">
-        ${[
-          ['history', '山河志'],
-          ['culture', '风物'],
-          ['poem', '诗里']
-        ]
+        ${(place.isCity || place.isRegion
+          ? [
+              ['history', place.isRegion ? '地区概况' : '城市概况'],
+              ['culture', '风物']
+            ]
+          : [
+              ['history', '山河志'],
+              ['culture', '风物'],
+              ['poem', '诗里']
+            ]
+        )
           .map(
             ([id, label]) => `<button class="story-tab ${state.storyTab === id ? 'is-active' : ''}" type="button" data-action="story-tab" data-tab="${id}" role="tab" aria-selected="${state.storyTab === id}">${label}</button>`
           )
@@ -1213,8 +1521,8 @@ function renderPlaceCard() {
       </div>
 
       <div class="fact-grid">
-        <div class="fact-item"><span>风物</span><strong>${esc(place.food || '当地时令小食')}</strong></div>
-        <div class="fact-item"><span>时节</span><strong>${esc(place.season || '四季各有风物')}</strong></div>
+        <div class="fact-item"><span>风物</span><strong>${esc(place.food || (place.isCity || place.isRegion ? '资料未收录' : '当地时令小食'))}</strong></div>
+        <div class="fact-item"><span>时节</span><strong>${esc(place.season || (place.isCity || place.isRegion ? '资料未收录' : '四季各有风物'))}</strong></div>
       </div>
 
       <div class="map-strip">
@@ -1234,6 +1542,9 @@ function renderPlaceCard() {
 
 function renderStoryPanel(place) {
   if (state.storyTab === 'culture') {
+    if ((place.isCity || place.isRegion) && !place.culture) {
+      return `<p>${place.isRegion ? '这个地区的' : '这座城市的'}文化与风物资料还在补充中。先看它的地理位置与照片，等资料核实后再慢慢讲。</p>`;
+    }
     return `<p>${esc(place.culture || '地方文化藏在日常里，等一位路过的人慢慢发现。')}</p>
       ${place.custom ? `<p><strong>当地讲究：</strong>${esc(place.custom)}</p>` : ''}
       ${place.food ? `<p><strong>风物：</strong>${esc(place.food)}。食物的味道，往往比风景更先让人记住一个地方。</p>` : ''}`;
@@ -1244,6 +1555,10 @@ function renderStoryPanel(place) {
       <div class="poem-block">${esc(poem.text)}<cite>${esc(poem.title || '')}${poem.author ? ` · ${esc(poem.author)}` : ''}</cite></div>
       <p>${esc(place.tagline || '')}。当诗句落在眼前的光线里，文字就不再只是文字，而是一个人站在山河之间，忽然说不出话的那一瞬。</p>
     `;
+  }
+  if (place.isCity || place.isRegion) {
+    return `<p>${esc(place.intro || '')}</p>
+      <p>这是${place.isRegion ? '地区' : '城市'}级资料：只覆盖基础概况。更细的地方志、诗句与风物，等核实后再补。</p>`;
   }
   return `<p>${esc(place.history || place.intro || '')}</p>
     ${place.intro && place.history ? `<p>${esc(place.intro)}</p>` : ''}`;
@@ -1315,6 +1630,7 @@ async function initAuth() {
     state.user = null;
   }
   updateAuthEntry();
+  if (state.user) await syncAll({ silent: true });
   const params = new URLSearchParams(location.search);
   if (params.get('sheet') === 'settings' && state.view === 'home') openSettings();
 }
@@ -1326,8 +1642,13 @@ async function logoutUser() {
     // 即使网络失败也清本地界面状态；服务端会话会自然过期
   }
   state.user = null;
+  clearTimeout(settingsSyncTimer);
+  clearTimeout(memorySyncTimer);
+  state.syncStatus = 'idle';
+  state.lastSyncedAt = null;
   updateAuthEntry();
   closeSheet();
+  if (state.view === 'home' || state.view === 'history') render();
   toast('已退出登录');
 }
 
@@ -1341,8 +1662,11 @@ function openSettings() {
         <div class="settings-label"><h3>账号</h3><span>${state.user ? '已登录' : '游客'}</span></div>
         ${state.user
           ? `<div class="setting-row">
-               <div class="setting-copy"><strong>${esc(state.user.username)}</strong><span>足迹文字与设置同步为 P1；照片不会上传保存。</span></div>
-               <button class="btn btn-ghost btn-sm" type="button" data-action="logout">${icon('user')} 退出登录</button>
+               <div class="setting-copy"><strong>${esc(state.user.username)}</strong><span>${esc(syncStatusText())}</span></div>
+               <div style="display:flex;gap:6px;flex-wrap:wrap">
+                 <button class="btn btn-ghost btn-sm" type="button" data-action="sync-now">${icon('refresh')} 同步</button>
+                 <button class="btn btn-ghost btn-sm" type="button" data-action="logout">${icon('user')} 退出登录</button>
+               </div>
              </div>`
           : `<div class="setting-row">
                <div class="setting-copy"><strong>游客模式</strong><span>登录后可同步文字与设置；不登录也能用全部功能。</span></div>
@@ -1402,7 +1726,8 @@ function openPlacePicker() {
   const body = `
     <div class="search-box">
       ${icon('search')}
-      <input id="place-search" type="search" placeholder="搜索地名、省份或拼音，例如：黄山 / 苏州 / huangshan" autocomplete="off" aria-label="搜索地点">
+      <input id="place-search" type="search" placeholder="搜索地名、省份或拼音，例如：黄山 / 浙江 / zhejiang" autocomplete="off" aria-label="搜索地点">
+      <button class="search-confirm" type="button" data-action="confirm-place-query">确定</button>
     </div>
     <div class="place-results" id="place-results">${renderPlaceResults('')}</div>
     <div style="display:flex;justify-content:space-between;gap:10px;margin-top:13px;flex-wrap:wrap">
@@ -1412,7 +1737,7 @@ function openPlacePicker() {
   `;
   openSheet({
     title: '选一个地方',
-    subtitle: '从 50+ 个山河地标里，找到此刻的故事',
+    subtitle: '精选地标 + 城市基础库；城市资料有限，没收录的内容不编造',
     body,
     wide: true,
     footer: `<button class="btn btn-ghost" type="button" data-action="close-overlay">取消</button>`
@@ -1421,6 +1746,7 @@ function openPlacePicker() {
 
 function renderPlaceResults(query) {
   const q = String(query || '').trim();
+  const exactRegion = q ? findRegionPlace(q) : null;
   let places;
   if (!q && state.nearbyCandidates?.length) {
     places = state.nearbyCandidates.map((item) => item.place);
@@ -1429,26 +1755,57 @@ function renderPlaceResults(query) {
   } else {
     places = searchPlaces(q, 14);
   }
-  if (!places.length) {
+  if (exactRegion) {
+    places = places.filter((place) => place.id !== exactRegion.id);
+  }
+  if (!places.length && !exactRegion) {
     return `<div class="no-results">
       <strong>没有找到「${esc(q)}」</strong>
-      试试省份、城市或景区名，例如「浙江」「敦煌」「黄山」。
+      试试省份、城市或景区名，例如「浙江」「洛阳」「黄山」。
       ${state.location.status === 'found' ? `<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" type="button" data-action="use-coordinate">${icon('compass')} 就用此刻坐标讲</button></div>` : ''}
     </div>`;
   }
   const nearbyMap = new Map((state.nearbyCandidates || []).map((item) => [item.place.id, item]));
-  return places
-    .map((place) => {
-      const near = nearbyMap.get(place.id);
-      return `<button class="place-result" type="button" data-action="choose-place" data-place-id="${place.id}">
+  const regionButton = exactRegion
+    ? `<button class="place-result place-region" type="button" data-action="choose-place" data-place-id="${exactRegion.id}">
+        <span class="place-result-main">
+          <strong>使用「${esc(exactRegion.name)}」作为地点</strong>
+          <span>${esc(exactRegion.subtitle)} · 不细分景点</span>
+        </span>
+        <span class="place-result-tag place-region-tag">确定</span>
+      </button>`
+    : '';
+  return (
+    regionButton +
+    places
+      .map((place) => {
+        const near = nearbyMap.get(place.id);
+        const kind = place.isRegion ? '地区' : place.isCity ? '城市' : esc(place.kinds.slice(0, 2).join(' / '));
+        return `<button class="place-result" type="button" data-action="choose-place" data-place-id="${place.id}">
         <span class="place-result-main">
           <strong>${esc(place.name)}</strong>
-          <span>${esc(place.subtitle)} · ${esc(place.kinds.slice(0, 2).join(' / '))}</span>
+          <span>${esc(place.subtitle)} · ${kind}</span>
         </span>
-        <span class="place-result-tag">${near ? `${formatDistance(near.distanceKm)} · ${near.direction}` : esc(place.province)}</span>
+        <span class="place-result-tag">${near ? `${formatDistance(near.distanceKm)} · ${near.direction}` : place.isRegion ? '地区' : place.isCity ? '城市' : esc(place.province)}</span>
       </button>`;
-    })
-    .join('');
+      })
+      .join('')
+  );
+}
+
+function confirmPlaceQuery() {
+  const input = document.getElementById('place-search');
+  const query = String(state.placeQuery || input?.value || '').trim();
+  if (!query) {
+    toast('先输入省份、城市或地名');
+    return;
+  }
+  const region = findRegionPlace(query);
+  if (!region) {
+    toast(`「${query}」还没有收录为地区；请从下方选择已有地点`, 'error');
+    return;
+  }
+  choosePlace(region.id);
 }
 
 function openScenePicker() {
@@ -1924,9 +2281,15 @@ async function saveMemory() {
   }
   try {
     const image = await makeHistoryImage(state.image.src, 1080, 0.76);
+    const now = new Date().toISOString();
+    const narrationTitle = state.ai.data?.title || activePlace().name;
+    const narrationText = state.ai.data ? aiNarrationText() : '';
+    const entryDialectId = state.ai.data ? state.aiDialect : state.dialect;
     const entry = {
       id: makeId(),
-      createdAt: new Date().toISOString(),
+      createdAt: now,
+      updatedAt: now,
+      ownerId: state.user?.id || null,
       image,
       imageName: state.image.name,
       sceneId: state.analysis.sceneId,
@@ -1939,13 +2302,16 @@ async function saveMemory() {
       placeSnapshot: state.place || null,
       location: { ...state.location },
       placeMeta: state.placeMeta ? { ...state.placeMeta } : null,
-      dialect: activeDialect().name,
-      dialectId: state.dialect,
+      dialect: aiDialectById(entryDialectId).name,
+      dialectId: entryDialectId,
+      narrationTitle,
+      narrationText,
+      remoteSynced: false,
       momentDraft: state.momentDraft,
       momentStyle: state.momentStyle,
       momentSeed: state.momentSeed
     };
-    const next = [entry, ...state.history].slice(0, MAX_HISTORY);
+    const next = trimHistory([entry, ...state.history]);
     let ok = persistHistory(next);
     while (!ok && next.length > 1) {
       next.pop();
@@ -1962,7 +2328,8 @@ async function saveMemory() {
     state.history = next;
     state.savedMemoryId = entry.id;
     rerenderResult();
-    toast('已收进足迹，只保存在这台设备');
+    scheduleMemorySync();
+    toast(state.user ? '已收进足迹，文字会同步；照片只留本机' : '已收进足迹，只保存在这台设备');
   } catch (error) {
     console.error(error);
     toast('保存足迹失败，请重试', 'error');
@@ -1974,8 +2341,12 @@ async function saveMemory() {
 }
 
 function openHistoryEntry(id) {
-  const entry = state.history.find((item) => item.id === id);
+  const entry = visibleHistory().find((item) => item.id === id);
   if (!entry) return;
+  if (!entry.image) {
+    toast('这条足迹来自云端，原图仍在拍摄它的设备上');
+    return;
+  }
   stopSpeech();
   const place = entry.placeSnapshot || (entry.placeId ? placeById(entry.placeId) : null);
   state.image = {
@@ -2016,8 +2387,21 @@ function openHistoryEntry(id) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+function addPendingDelete(id) {
+  if (!state.user) return;
+  if (!state.pendingDeletes.includes(id)) {
+    state.pendingDeletes.push(id);
+    persistPendingDeletes();
+  }
+  flushPendingDeletes().catch(() => {
+    state.syncStatus = 'error';
+  });
+}
+
 function deleteHistoryEntry(id) {
-  const next = state.history.filter((entry) => entry.id !== id);
+  const entry = state.history.find((item) => item.id === id);
+  if (!entry) return;
+  const next = state.history.filter((item) => item.id !== id);
   const ok = persistHistory(next);
   if (!ok) {
     toast('删除失败，请重试', 'error');
@@ -2025,22 +2409,32 @@ function deleteHistoryEntry(id) {
   }
   state.history = next;
   if (state.savedMemoryId === id) state.savedMemoryId = null;
+  if (state.user && (!entry.ownerId || Number(entry.ownerId) === Number(state.user.id))) {
+    addPendingDelete(id);
+  }
   render();
   toast('已删除这段足迹');
 }
 
 function clearHistory() {
-  if (!state.history.length) {
+  const history = visibleHistory();
+  if (!history.length) {
     toast('足迹已经是空的');
     return;
   }
-  if (!window.confirm('确定清空全部足迹吗？这个操作不可撤销。')) return;
-  try {
-    localStorage.removeItem(HISTORY_KEY);
-  } catch {
-    /* ignore */
+  if (!window.confirm('确定清空当前账号可见的全部足迹吗？这个操作不可撤销。')) return;
+  const ids = new Set(history.map((entry) => entry.id));
+  const remaining = state.history.filter((entry) => !ids.has(entry.id));
+  if (!persistHistory(remaining)) {
+    toast('清空失败，请重试', 'error');
+    return;
   }
-  state.history = [];
+  state.history = remaining;
+  if (state.user) {
+    for (const entry of history) {
+      if (!entry.ownerId || Number(entry.ownerId) === Number(state.user.id)) addPendingDelete(entry.id);
+    }
+  }
   state.savedMemoryId = null;
   closeSheet();
   if (state.view === 'history') render();
@@ -2240,6 +2634,9 @@ function onAction(event) {
     case 'open-place-picker':
       openPlacePicker();
       break;
+    case 'confirm-place-query':
+      confirmPlaceQuery();
+      break;
     case 'choose-place':
       choosePlace(el.dataset.placeId);
       break;
@@ -2264,6 +2661,9 @@ function onAction(event) {
       break;
     case 'clear-history':
       clearHistory();
+      break;
+    case 'sync-now':
+      syncNow();
       break;
     case 'set-default-dialect':
       openSettingsDefaultDialect(el.dataset.dialect);
