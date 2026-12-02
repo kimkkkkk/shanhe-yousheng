@@ -324,25 +324,25 @@ process.on('SIGTERM', () => shutdown(0));
 try {
   await startApp();
   try {
-    await startServeo();
-  } catch (serveoError) {
+    await startLocaltunnel();
+  } catch (localError) {
     try {
       closeTunnel?.();
     } catch {
       /* ignore */
     }
     closeTunnel = null;
-    console.warn(`\nServeo 失败：${serveoError.message}`);
+    console.warn(`\nlocaltunnel 失败：${localError.message}`);
     try {
-      await startLocaltunnel();
-    } catch (localError) {
+      await startServeo();
+    } catch (serveoError) {
       try {
         closeTunnel?.();
       } catch {
         /* ignore */
       }
       closeTunnel = null;
-      console.warn(`\nlocaltunnel 失败：${localError.message}`);
+      console.warn(`\nServeo 失败：${serveoError.message}`);
       await startCloudflared();
     }
   }
